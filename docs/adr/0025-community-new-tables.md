@@ -76,7 +76,7 @@ ADR 본문에 최소한 이 넷을 적습니다.
 
 1. `docs/adr/decision-log.md` 에 `## ADR-0016 — …` 절이 있고, 인덱스 표에도 0016 행이 추가돼 있다
 2. `DecisionLogTest.index_anchorsResolveToRealHeadings` 가 초록불이다 (인덱스 앵커가 실제 제목으로 풀린다 — `decision-log.md:776` 이 이 함정을 적어 뒀다)
-3. `📐 ADR-0016` 참조 이슈가 열려 있고 닫지 않는다 ([#151](https://github.com/sanghyunbang/pawloop/issues/151)·[#152](https://github.com/sanghyunbang/pawloop/issues/152)·[#153](https://github.com/sanghyunbang/pawloop/issues/153) 과 같은 모양)
+3. `📐 ADR-0016` 참조 이슈가 열려 있고 닫지 않는다 ([ADR-0013](decision-log.md#adr-0013--kto-프록시는-격자-캐시와-일일-호출-예산으로-간다)·[ADR-0014](decision-log.md#adr-0014--제품-기획-문서도-저장소에-넣는다)·[ADR-0015](decision-log.md#adr-0015--산책-경로는-linestring-으로-저장하되-spatial-index-는-만들지-않는다) 과 같은 모양)
 4. `docs/archive/build-2026-09/roadmap.md` 에 커뮤니티 서버화를 소유한 마일스톤 절이 번호와 함께 있고, `:51` 의 "아직 남았다" 줄이 그 번호를 가리킨다
 5. 기각한 두 안이 ADR 본문에 근거와 함께 적혀 있다 — 특히 B 의 기각 근거로 공통 컬럼 4개와 `uk_card_reaction_card_user_type` 의 반대 카디널리티가 인용돼 있다
 

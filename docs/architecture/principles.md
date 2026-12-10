@@ -405,4 +405,4 @@ Dart 의 `Future.timeout` 은 **원본 작업을 취소하지 않습니다**(htt
 - **ADR-0010** Redis 보류. 근거는 단일 인스턴스. 되돌리기 목록 소유자는 `docs/architecture/refresh-token-redis.md`
 - **[#9](https://github.com/sanghyunbang/pawloop/issues/9)** `refresh_token.user_id` 에 FK 미설정 + 정리 스케줄러를 함께 만듦
 - **[#14](https://github.com/sanghyunbang/pawloop/issues/14)** `ApiRateLimitFilter` 를 체인 맨 앞으로. 한도를 세는 시점에 사용자가 누구인지 모름
-- **[테스트 정책](../quality/testing.md)** 테스트 정책 · **[얕게 검증한 항목](../quality/shallow-verification.md)** 얕게 검증한 항목 · **[#4](https://github.com/sanghyunbang/pawloop/issues/4)** 우선순위·라벨 규약
+- **[테스트 정책](../quality/testing.md)** · **[얕게 검증한 항목](../quality/shallow-verification.md)** · **[#4](https://github.com/sanghyunbang/pawloop/issues/4)** 우선순위·라벨 규약

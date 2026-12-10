@@ -1355,7 +1355,7 @@ CREATE TABLE crew (
 | `capacity` | `INT` | NOT NULL, CHECK 2..100 | **방장이 정한 정원**. 방의 정원과 다른 숫자다 |
 | `created_at` / `updated_at` | `DATETIME(6)` | — | 서버가 찍는 UTC |
 
-> **`crew_member` 표를 안 만든다.** 크루의 멤버는 **그 크루 방의 멤버**이고 그것은 `chat_room_member` 다 — [ADR-0011](https://github.com/sanghyunbang/pawloop/issues/72) 이 채팅을 범용 다중 방으로 정하면서 `chat_room.origin_kind`/`origin_ref` 를 열어 뒀고, 그 컬럼 주석이 이미 "가족방도 산책 크루 방도 같은 표에 산다" 고 적고 있었다. 표를 따로 만들면 멤버십이 **두 곳**에 생기고, 언젠가 "크루는 나갔는데 방에는 남아 있는" 계정이 만들어진다. `family_group` 이 같은 이유로 사용자 컬럼을 안 갖는다.
+> **`crew_member` 표를 안 만든다.** 크루의 멤버는 **그 크루 방의 멤버**이고 그것은 `chat_room_member` 다 — [ADR-0011](../adr/decision-log.md#adr-0011--채팅은-가족-그룹-종속이-아니라-범용-다중-방이다) 이 채팅을 범용 다중 방으로 정하면서 `chat_room.origin_kind`/`origin_ref` 를 열어 뒀고, 그 컬럼 주석이 이미 "가족방도 산책 크루 방도 같은 표에 산다" 고 적고 있었다. 표를 따로 만들면 멤버십이 **두 곳**에 생기고, 언젠가 "크루는 나갔는데 방에는 남아 있는" 계정이 만들어진다. `family_group` 이 같은 이유로 사용자 컬럼을 안 갖는다.
 >
 > **방장 컬럼도 없다.** 방장은 그 방의 `OWNER` 멤버(`chat_room_member.role`)다. 컬럼을 따로 두면 둘이 갈리는 날 "크루 화면에서는 방장인데 대화방에서는 못 내보내는" 사람이 생긴다.
 >
