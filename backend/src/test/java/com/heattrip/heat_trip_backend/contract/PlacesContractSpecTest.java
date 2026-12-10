@@ -80,8 +80,8 @@ class PlacesContractSpecTest {
     static void loadContract() {
         // 파일이 없으면 requireFile 이 여기서 던진다. skip 이 아니다 — 못 읽고 통과하면
         // 이 테스트는 아무것도 지키지 않으면서 초록불만 낸다.
-        spec = (Map<String, Object>) new Yaml().load(readRepositoryFile("../docs/04-api/openapi.yaml"));
-        apiSpecRaw = readRepositoryFile("../docs/04-api/api-spec.md");
+        spec = (Map<String, Object>) new Yaml().load(readRepositoryFile("../docs/api/openapi.yaml"));
+        apiSpecRaw = readRepositoryFile("../docs/api/api-spec.md");
     }
 
     // ─────────────────── A. 필터 ↔ 계약 ───────────────────

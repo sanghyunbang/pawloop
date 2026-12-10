@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
  * 케어 칸에서 병원 버튼을 또 누른다. 그러면 "오늘 병원 두 번" 이 기록에 남는다.
  *
  * <p>그렇다고 {@code schedule} 이 {@code care.service.CareService} 를 직접 부르면 안 된다 —
- * 규약이 이렇게 적어 뒀다({@code docs/02-architecture/backend-implementation-guide.md} §2.3).
+ * 규약이 이렇게 적어 뒀다({@code docs/architecture/backend-implementation-guide.md} §2.3).
  * {@code user} 가 {@link com.heattrip.heat_trip_backend.user.KnownUsers} 를 내준 것과 같은
  * 자리다.
  *

@@ -24,7 +24,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 동네 반려인 모임 하나 — 이슈 #417. 문서는 {@code docs/03-database/schema.md}.
+ * 동네 반려인 모임 하나 — 이슈 #417. 문서는 {@code docs/domain/schema.md}.
  *
  * <h2>멤버십이 여기 없다</h2>
  * <p>{@code crew_member} 표를 안 만든다. 크루의 멤버는 <b>그 크루 방의 멤버</b>이고,

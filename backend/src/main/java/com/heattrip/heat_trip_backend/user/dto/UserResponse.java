@@ -9,7 +9,7 @@ import lombok.*;
 import java.time.Instant;
 
 /**
- * {@code GET /auth/me} 응답. 계약(docs/04-api/openapi.yaml)의 {@code User} 스키마에 대응한다.
+ * {@code GET /auth/me} 응답. 계약(docs/api/openapi.yaml)의 {@code User} 스키마에 대응한다.
  *
  * <p><b>{@code isNew} 는 여기에 없다.</b> 계약상 {@code isNew} 는 로그인 응답
  * ({@code AuthTokens})의 1회성 이벤트 속성이지 사용자 프로필의 영속 속성이 아니다(#23).

@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 그 집이 챙기는 일의 <b>목록</b> — 이슈 #560 조각 2. 계약은 {@code docs/04-api/openapi.yaml} 의
+ * 그 집이 챙기는 일의 <b>목록</b> — 이슈 #560 조각 2. 계약은 {@code docs/api/openapi.yaml} 의
  * {@code /api/groups/{groupId}/care-items} 다.
  *
  * <h2>왜 {@code CareController} 에 안 붙이나</h2>

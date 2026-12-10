@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,43 +22,17 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 로드맵·구현현황·ERD·스키마 문서가 <b>지금의 코드</b>와 어긋난 채 남아 있는지 본다 — 이슈 #15.
+ * ERD·스키마·계약 문서가 <b>지금의 코드</b>와 어긋난 채 남아 있는지 본다 — 이슈 #15.
  *
- * <h2>⚠️ 순진한 grep 이 오탐을 낸다 — 여기가 이 테스트의 핵심이다</h2>
- * <p>{@code docs/05-build/implementation-status.md} 에는 "네이버" 가 여러 번 나오는데
- * <b>전부 지도 SDK</b>({@code flutter_naver_map}) 이야기다 — 소셜 로그인과 무관하다.
- *
- * <pre>
- *   :34 네이버맵 마커·바텀시트          :35 네이버맵 위 경로 폴리라인
- *   :64 flutter_naver_map. Client ID   :99 flutter_naver_map (pubspec ^1.3.1)
- * </pre>
- *
- * <p>그래서 "네이버" 를 그냥 금지하면 <b>지도 SDK 때문에 영원히 빨간불</b>이고, 그 테스트는
- * 며칠 안에 지워진다. 검사는 <b>소셜 로그인 문맥</b>으로 한정한다 —
- * {@link #SOCIAL_CONTEXT} 를 함께 가진 줄만 보고, {@link #MAP_CONTEXT} 가 있으면 뺀다.
- * 지도 SDK 를 쓰는 한 이 예외는 사라지지 않는다. 지우지 말 것.
- *
- * <p>"네이버는 보류다" 같은 <b>결정 서술</b>도 통과시킨다({@link #DECISION_NOTE}). 그건
- * 지워야 할 거짓이 아니라 남겨야 할 맥락이다 — ADR-0010 이 그렇게 적으라고 했다.
+ * <p>로드맵과 구현현황을 보던 검사(공급자 서술에 네이버가 남았나, 로그인이 '미구현' 인가)는
+ * 2026-12-10 에 뺐다(#891). 두 문서는 깃헙 🎯 목표와 프로젝트 보드로 대체되어
+ * {@code docs/archive/build-2026-09/} 로 옮겼고, 보관함의 문서는 더 고치지 않는다.
  *
  * <p>네트워크를 타지 않는다. 저장소 안의 파일만 읽는다.
  */
 class DocDriftTest {
 
-    /** 이 줄이 소셜 로그인 이야기인지 가르는 낱말. */
-    private static final List<String> SOCIAL_CONTEXT =
-            List.of("로그인", "소셜", "oauth", "공급자", "provider", "카카오", "kakao", "구글", "google");
 
-    /** 지도 SDK 이야기라 소셜 로그인 검사 대상이 아닌 줄. */
-    private static final List<String> MAP_CONTEXT =
-            List.of("지도", "맵", "map", "sdk", "폴리라인", "마커", "client id", "좌표");
-
-    /** 네이버를 "보류/제외" 로 서술하는 줄. 이건 남아 있어야 하는 문장이다. */
-    private static final List<String> DECISION_NOTE =
-            List.of("보류", "adr-0010", "예전", "내렸", "걷어냈", "제외");
-
-    private static String roadmap;
-    private static String implementationStatus;
     private static String schema;
     private static String erd;
     private static String contract;
@@ -67,57 +40,9 @@ class DocDriftTest {
     @BeforeAll
     static void loadDocs() {
         // 하나라도 없으면 여기서 던진다. skip 이 아니다 (완료 조건 10).
-        roadmap = RepositoryDocs.requireDoc("05-build/roadmap.md");
-        implementationStatus = RepositoryDocs.requireDoc("05-build/implementation-status.md");
-        schema = RepositoryDocs.requireDoc("03-database/schema.md");
-        erd = RepositoryDocs.requireDoc("03-database/erd.md");
-        contract = RepositoryDocs.requireDoc("04-api/openapi.yaml");
-    }
-
-    // ─────────────────────────── A. 공급자 서술 ───────────────────────────
-
-    @Test
-    @DisplayName("로드맵의 소셜 로그인 서술에 네이버가 공급자로 남아 있지 않다")
-    void roadmap_noLongerAdvertisesNaverAsAProvider() {
-        assertThat(socialLoginNaverLines(roadmap))
-                .as("M2 는 카카오·구글이다(ADR-0010). 로드맵이 셋을 광고하면 되돌리는 논의가 반복된다")
-                .isEmpty();
-    }
-
-    @Test
-    @DisplayName("로드맵 M2 가 실제 구현 공급자(카카오·구글)를 말한다")
-    void roadmap_namesTheProvidersWeActuallyShip() {
-        // 네이버만 지우고 구글을 안 적으면 "공급자가 하나" 로 읽힌다. 지운 자리를 채웠는지 본다.
-        String m2 = section(roadmap, "## M2 — 로그인");
-        assertThat(m2).contains("카카오");
-        assertThat(m2).contains("구글");
-    }
-
-    @Test
-    @DisplayName("구현현황의 소셜 로그인 서술에 네이버가 남아 있지 않다 — 지도 SDK 언급은 그대로 둔다")
-    void implementationStatus_socialLoginMentionsAreProviderAccurate() {
-        assertThat(socialLoginNaverLines(implementationStatus))
-                .as("여기서 걸린 줄이 지도 SDK 이야기라면 MAP_CONTEXT 를 넓혀라 — 문서를 고칠 일이 아니다")
-                .isEmpty();
-
-        // 오탐 방지 장치가 살아 있는지 스스로 확인한다. 지도 SDK 줄은 여전히 문서에 있어야 하고,
-        // 그 줄들이 이 검사에 걸리지 않아야 한다.
-        assertThat(implementationStatus)
-                .as("지도 SDK 언급까지 지워 버리면 이 테스트의 오탐 방지 장치가 검증되지 않는다")
-                .contains("flutter_naver_map");
-    }
-
-    @Test
-    @DisplayName("구현현황의 로그인 항목이 더 이상 '미구현' 이 아니다")
-    void implementationStatus_loginIsNoLongerMarkedUnimplemented() {
-        // #11·#12·#14 가 앱 로그인 화면·상태 머신·1회용 코드 교환을 실었다.
-        // "❌ 미구현" 이 남으면 다음 사람이 이미 있는 것을 또 만든다.
-        assertThat(loginRows(implementationStatus))
-                .as("로그인 항목을 한 줄도 못 찾았다면 이 검사는 아무것도 지키지 못한다")
-                .isNotEmpty();
-        assertThat(loginRows(implementationStatus))
-                .as("로그인은 구현됐다 — 미구현 표기가 남으면 로드맵과 현황이 서로 다른 말을 한다")
-                .noneMatch(line -> line.contains("❌ 미구현"));
+        schema = RepositoryDocs.requireDoc("domain/schema.md");
+        erd = RepositoryDocs.requireDoc("domain/erd.md");
+        contract = RepositoryDocs.requireDoc("api/openapi.yaml");
     }
 
     // ─────────────────────────── B. users / refresh_token ───────────────────────────
@@ -313,38 +238,6 @@ class DocDriftTest {
 
     // ─────────────────────────── 스캐너·파싱 유틸 ───────────────────────────
 
-    /**
-     * "소셜 로그인 공급자로서의 네이버" 를 말하는 줄만 골라낸다.
-     *
-     * <p>지도 SDK 줄({@code flutter_naver_map}·네이버맵)과 보류를 서술하는 줄은 뺀다.
-     * 이 두 예외가 이 스캐너의 존재 이유다 — 위 클래스 주석 참조.
-     */
-    private static List<String> socialLoginNaverLines(String document) {
-        return document.lines()
-                .filter(line -> {
-                    String lower = line.toLowerCase(Locale.ROOT);
-                    if (!lower.contains("네이버") && !lower.contains("naver")) {
-                        return false;
-                    }
-                    if (MAP_CONTEXT.stream().anyMatch(lower::contains)) {
-                        return false;
-                    }
-                    if (DECISION_NOTE.stream().anyMatch(lower::contains)) {
-                        return false;
-                    }
-                    return SOCIAL_CONTEXT.stream().anyMatch(lower::contains);
-                })
-                .toList();
-    }
-
-    /** 표에서 "로그인" 을 항목명으로 쓰는 행들. */
-    private static List<String> loginRows(String document) {
-        return document.lines()
-                .filter(line -> line.startsWith("|"))
-                .filter(line -> line.contains("로그인"))
-                .toList();
-    }
-
     /** {@code ## 제목} 부터 다음 {@code ## } 직전까지. */
     private static String section(String document, String headingPrefix) {
         int start = document.indexOf(headingPrefix);
@@ -394,10 +287,19 @@ class DocDriftTest {
                             .formatted(relativePath, number));
                     continue;
                 }
-                // 참조 뒤 40자 안에 백틱으로 감싼 테이블 이름이 있으면 절 제목과 대조한다.
+                // 참조 뒤 40자 안, **같은 줄 안**에 백틱으로 감싼 테이블 이름이 있으면 절 제목과 대조한다.
                 // 이름을 안 적은 참조는 대조할 근거가 없으므로 절 존재만 확인하고 넘어간다.
-                String tail = document.substring(matcher.end(),
-                        Math.min(document.length(), matcher.end() + 40));
+                //
+                // 줄에서 끊는 이유: 다음 줄의 이름은 다음 항목의 것이다. bookmarks.md 처럼 이름을
+                // 참조 **앞**에 적는 목록에서는 40자 창이 다음 줄 이름까지 닿으면 오탐이 난다 —
+                // #891 에서 링크 경로가 짧아지자(../../03-database/ → ../../domain/) 다음 줄의
+                // `place` 가 창 안으로 들어와 "§10 이 place 를 가리킨다" 는 거짓 빨간불이 났다.
+                int windowEnd = Math.min(document.length(), matcher.end() + 40);
+                int lineEnd = document.indexOf('\n', matcher.end());
+                if (lineEnd >= 0 && lineEnd < windowEnd) {
+                    windowEnd = lineEnd;
+                }
+                String tail = document.substring(matcher.end(), windowEnd);
                 Matcher named = BACKTICKED.matcher(tail);
                 if (named.find() && !title.contains("`" + named.group(1) + "`")) {
                     broken.add("%s 가 `%s` 를 schema.md §%s 라고 하는데 그 절은 %s 다"
@@ -413,12 +315,12 @@ class DocDriftTest {
 
     /** {@code schema.md §N} 을 참조하는 문서들. */
     private static final List<String> REFERRING_DOCS = List.of(
-            "02-architecture/backend/bookmarks.md",
-            "02-architecture/backend/dogs.md",
-            "02-architecture/backend/places.md",
+            "architecture/backend/bookmarks.md",
+            "architecture/backend/dogs.md",
+            "architecture/backend/places.md",
             // #169 가 표 셋을 세운 뒤 이 문서가 §7~9 를 가리킨다. 목록에 없으면
             // 절 번호가 틀려도 아무도 안 알려준다 — 실제로 §6~8 로 적혀 있었다(#168).
-            "02-architecture/backend/community.md");
+            "architecture/backend/community.md");
 
     /** {@code schema.md §12} 형태의 참조. */
     private static final Pattern SECTION_REFERENCE =
@@ -458,7 +360,7 @@ class DocDriftTest {
 
     // ───────────────── E. 정본의 표 집합 ↔ 절 제목 ↔ 부록 ↔ ERD (#176) ─────────────────
     //
-    // 정본(01_schema.sql)에 표가 46개인데 03-database 문서는 열넷만 실재라 하고 있었다 —
+    // 정본(01_schema.sql)에 표가 46개인데 domain 문서는 열넷만 실재라 하고 있었다 —
     // 감정 커뮤니티 3표는 절이 0개였고, erd.md 는 "지금 DB 에 있는 것은 … 아홉이다" 라고
     // DB 를 직접 단정했다. 사람이 세는 목록은 낡는다. 여기서 넷을 대조한다:
     //   정본 CREATE TABLE 집합 == schema.md 부록 A 의 표 집합

@@ -23,7 +23,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * 한 번의 산책에 함께 나간 아이 하나 — 이슈 #343, 문서는 {@code docs/03-database/schema.md}.
+ * 한 번의 산책에 함께 나간 아이 하나 — 이슈 #343, 문서는 {@code docs/domain/schema.md}.
  *
  * <h2>왜 이 표가 필요했나</h2>
  * <p>{@code walk} 는 아이 <b>하나</b>에 묶여 있었다. 두 마리를 함께 데리고 나가면 한 마리

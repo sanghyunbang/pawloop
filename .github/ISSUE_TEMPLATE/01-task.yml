@@ -10,6 +10,7 @@ body:
 
         **목표(🎯) 아래에 만듭니다.** 만든 뒤 오른쪽 `Relationships` 에서 부모 이슈로 목표를 고르거나, 목표 이슈의 `Sub-issues` 에서 붙입니다.
         라벨은 **3개까지** — 기능 `area/` 1 · 종류 `type/` 1 · 우선순위 `prio/` 1. 규칙은 [프로젝트 규약 #4](https://github.com/sanghyunbang/pawloop/issues/4) 에 있습니다.
+        이 일이 **어느 명세의 어느 줄**을 채우는지 적습니다 — 문서·명세·이슈가 맞물리는 법은 [문서 지도](https://github.com/sanghyunbang/pawloop/blob/main/docs/README.md) 에 있습니다.
   - type: textarea
     id: why
     attributes:
@@ -17,6 +18,16 @@ body:
       description: 이 작업을 왜 하는지. 3개월 뒤에 읽어도 이해되게 써주세요.
       placeholder: |
         현재 A는 B라고 가정하는데 C에서는 그 가정이 깨진다. 그래서 D가 실패한다.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: 명세 — 이 일이 채우거나 확인하는 줄
+      description: "`docs/specs/` 나 `docs/product/nfr.md` 의 줄 번호. 명세가 아직 없으면 '없음 — 이유' 를 적고, 기능을 바꾸는 일이면 명세부터 씁니다."
+      placeholder: |
+        - `chat-polling FR-11` 을 채운다 (지금 어김)
+        - `nfr NFR-PERF-3` 을 처음 잰다
     validations:
       required: true
   - type: textarea
@@ -58,4 +69,4 @@ body:
     attributes:
       value: |
         ---
-        **만든 뒤에 할 일**: `area/*` · `prio/*` 라벨 추가, 마일스톤 지정, Epic이 있으면 서브이슈로 연결.
+        **만든 뒤에 할 일**: 🎯 목표 아래에 붙였는지, 라벨 셋(`area/` · `type/` · `prio/`)을 달았는지 확인합니다. 목표의 단계표에도 이 이슈의 자리를 잡습니다.

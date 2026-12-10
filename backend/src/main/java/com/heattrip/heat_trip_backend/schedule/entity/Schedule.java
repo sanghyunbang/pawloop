@@ -35,7 +35,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * 앞으로 할 일 하나 — 이슈 #418, 부모 #416. 문서는 {@code docs/03-database/schema.md}.
+ * 앞으로 할 일 하나 — 이슈 #418, 부모 #416. 문서는 {@code docs/domain/schema.md}.
  *
  * <h2>이 표가 없어서 결정이 채팅에 흩어지고 있었다</h2>
  * <p>지금 앱은 <b>지나간 일만</b> 안다. {@code care_log} 는 "누가 언제 했다" 이고
@@ -43,7 +43,7 @@ import java.time.LocalTime;
  * 앞으로 할 일을 적을 자리가 한 곳도 없었다.
  *
  * <p>그래서 가족은 병원 일정을 <b>채팅으로</b> 조율하고, 그 결정은 스크롤 위로 사라진다.
- * {@code docs/00-product/feature-family-care.md} 의 S3 가 그 장면을 그대로 적고 있고, 같은
+ * {@code docs/product/feature-family-care.md} 의 S3 가 그 장면을 그대로 적고 있고, 같은
  * 문서가 문제로 꼽은 것이 "전달 누락·중복 질문" 이다.
  *
  * <h2>{@code ownerKind} + {@code ownerRef} — 세 주인을 한 표에</h2>

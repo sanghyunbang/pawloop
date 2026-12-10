@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 산책 한 건 — 이슈 #145, 문서는 {@code docs/03-database/schema.md §4}.
+ * 산책 한 건 — 이슈 #145, 문서는 {@code docs/domain/schema.md §4}.
  *
  * <h2>이 표가 없어서 산책이 사라지고 있었다</h2>
  * <p>{@code walk_tracking_screen} 은 경로·거리·시간을 제대로 쌓는데, 종료 시트의

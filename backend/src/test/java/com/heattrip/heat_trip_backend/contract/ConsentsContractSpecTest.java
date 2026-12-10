@@ -53,7 +53,7 @@ class ConsentsContractSpecTest {
     @SuppressWarnings("unchecked")
     static void loadContract() throws IOException {
         String yaml = Files.readString(
-                TestProjectPaths.requireFile("../docs/04-api/openapi.yaml"), StandardCharsets.UTF_8);
+                TestProjectPaths.requireFile("../docs/api/openapi.yaml"), StandardCharsets.UTF_8);
         spec = new Yaml().load(yaml);
     }
 

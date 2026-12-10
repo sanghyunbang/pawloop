@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <h2>왜 이게 테스트여야 하나</h2>
  * <p>이 저장소에는 <b>저장소 파일을 읽는 테스트</b>가 여럿 있다.
- * {@link AuthContractSpecTest} 는 {@code docs/04-api/openapi.yaml} 을,
+ * {@link AuthContractSpecTest} 는 {@code docs/api/openapi.yaml} 을,
  * {@link UserSchemaMigrationSpecTest} 는 {@code mysql/post-start/*.sql} 과
  * {@code mysql/README.md} 를, {@code MySqlComposeParityTest} 는
  * {@code docker-compose.yml} 을 읽는다.
@@ -39,9 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 이 테스트는 <b>이미 아는 경로</b>만 지킨다 — 새 경로까지 자동으로 알 수는 없다.
  * (지금 아는 것: {@code mysql/} · {@code docker-compose.yml} · {@code .gitignore} ·
  * {@code .dockerignore} · {@code infra/terraform/**}{@code /*.tftpl} · {@code Caddyfile} ·
- * {@code docker-compose.prod.yml} · {@code docs/04-api} ·
- * {@code docs/02-architecture/backend} · {@code docs/99-decisions} · {@code docs/05-build} ·
- * {@code docs/03-database})
+ * {@code docker-compose.prod.yml} · {@code docs/api} ·
+ * {@code docs/architecture/backend} · {@code docs/adr} · {@code docs/domain})
  *
  * <p>네트워크를 타지 않는다. 저장소 안의 파일만 읽는다.
  */
@@ -56,11 +55,11 @@ class SpecTestInputsDeclaredTest {
     }
 
     @Test
-    @DisplayName("계약 문서(docs/04-api)가 test 태스크의 입력으로 선언돼 있다")
+    @DisplayName("계약 문서(docs/api)가 test 태스크의 입력으로 선언돼 있다")
     void apiContract_isDeclaredAsTestInput() {
         assertThat(buildGradle)
                 .as("선언이 없으면 openapi.yaml 이 깨져도 test 가 UP-TO-DATE 로 건너뛴다 (#46)")
-                .contains("file('../docs/04-api')")
+                .contains("file('../docs/api')")
                 .contains("withPropertyName('apiContract')");
     }
 
@@ -75,24 +74,21 @@ class SpecTestInputsDeclaredTest {
     }
 
     @Test
-    @DisplayName("ADR 로그·로드맵·DB 문서가 test 태스크의 입력으로 선언돼 있다")
+    @DisplayName("ADR 로그·DB 문서가 test 태스크의 입력으로 선언돼 있다")
     void repositoryDocs_areDeclaredAsTestInputs() {
-        // DecisionLogTest 는 docs/99-decisions/ 를, DocDriftTest 는 docs/05-build/ 와
-        // docs/03-database/ 를 읽는다 (#15). 선언하지 않으면 문서만 고쳤을 때 test 가
-        // UP-TO-DATE 로 건너뛴다.
+        // DecisionLogTest 는 docs/adr/ 를, DocDriftTest 는 docs/domain/ 을 읽는다 (#15).
+        // 로드맵·구현현황은 #891 에서 보관함(docs/archive/build-2026-09)으로 옮겨 검사와 입력에서 뺐다.
+        // 선언하지 않으면 문서만 고쳤을 때 test 가 UP-TO-DATE 로 건너뛴다.
         //
         // 이걸 실측으로 확인했다. ADR-0010 의 제목 한 줄을 깨고 `./gradlew test` 를 돌리면
         //   선언 전: Task :test UP-TO-DATE / BUILD SUCCESSFUL in 2s   ← 드리프트를 놓친다
         //   선언 후: DecisionLogTest … FAILED / BUILD FAILED in 14s
         assertThat(buildGradle)
                 .as("선언이 없으면 ADR 인덱스 앵커가 깨져도 test 가 UP-TO-DATE 로 건너뛴다 (#15)")
-                .contains("file('../docs/99-decisions')")
+                .contains("file('../docs/adr')")
                 .contains("withPropertyName('decisionLog')");
         assertThat(buildGradle)
-                .contains("file('../docs/05-build')")
-                .contains("withPropertyName('roadmapAndStatus')");
-        assertThat(buildGradle)
-                .contains("file('../docs/03-database')")
+                .contains("file('../docs/domain')")
                 .contains("withPropertyName('databaseDocs')");
     }
 

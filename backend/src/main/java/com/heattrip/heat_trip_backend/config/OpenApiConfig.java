@@ -18,13 +18,13 @@ import org.springframework.context.annotation.Configuration;
  * {@code backend/infra/terraform/envs/prod/backend/terraform.tfvars} 의 {@code domain_name}.
  * 여기는 그것을 따라 적는 자리이므로, 도메인을 옮기면 이 줄도 같이 옮겨야 한다.
  *
- * <p>제목은 계약({@code docs/04-api/openapi.yaml} 의 {@code info.title})과 같아야 한다.
+ * <p>제목은 계약({@code docs/api/openapi.yaml} 의 {@code info.title})과 같아야 한다.
  * 그 파일이 API 계약의 단일 출처이고, 여기가 다르면 같은 API 가 두 이름으로 보인다.
  */
 @OpenAPIDefinition(
     info = @Info(title = "Pawloop API", version = "v1",
         description = "포루프(Pawloop) — 반려동물 산책·동반장소·커뮤니티 앱의 REST API. "
-            + "계약의 단일 출처는 저장소의 docs/04-api/openapi.yaml 이다."),
+            + "계약의 단일 출처는 저장소의 docs/api/openapi.yaml 이다."),
     servers = {
         @Server(url = "http://localhost:8080", description = "Local Dev"),
         @Server(url = "https://api.pawloop.app", description = "Production")

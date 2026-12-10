@@ -3,7 +3,7 @@ package com.heattrip.heat_trip_backend.user.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * 계약(docs/04-api/openapi.yaml)의 {@code AuthTokens} 스키마 그대로의 응답 본문.
+ * 계약(docs/api/openapi.yaml)의 {@code AuthTokens} 스키마 그대로의 응답 본문.
  *
  * <p>쓰이는 곳은 셋이다.
  * <ul>

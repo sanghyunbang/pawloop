@@ -212,7 +212,7 @@ tasks.named('test') {
 
     // ── 스펙 테스트가 읽는 저장소 파일을 태스크 입력으로 선언한다 (이슈 #46) ──
     //
-    // 왜 필요한가: AuthContractSpecTest 는 docs/04-api/openapi.yaml 을,
+    // 왜 필요한가: AuthContractSpecTest 는 docs/api/openapi.yaml 을,
     // UserSchemaMigrationSpecTest 는 mysql/post-start/*.sql 과 mysql/README.md 를,
     // MySqlComposeParityTest 는 docker-compose.yml 을 읽는다. 그런데 Gradle 은 그
     // 파일들을 모르므로, 자바 소스가 그대로인 채 계약 문서만 바뀌면 test 태스크가
@@ -281,32 +281,28 @@ tasks.named('test') {
     inputs.files(fileTree(dir: file('infra/terraform'), include: '**/*.tf'))
             .withPropertyName('terraformCode')
             .withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(fileTree(dir: file('../docs/04-api'), include: '**/*'))
+    inputs.files(fileTree(dir: file('../docs/api'), include: '**/*'))
             .withPropertyName('apiContract')
             .withPathSensitivity(PathSensitivity.RELATIVE)
     // AuthBlueprintDocSpecTest 가 읽는 구현 청사진(이슈 #9). 계약과 달리 "다음 사람이 무엇을
     // 만들어야 하는가" 를 적은 문서라, 낡으면 계약은 멀쩡한 채 틀린 설계가 지시된다.
-    inputs.files(fileTree(dir: file('../docs/02-architecture/backend'), include: '**/*'))
+    inputs.files(fileTree(dir: file('../docs/architecture/backend'), include: '**/*'))
             .withPropertyName('backendBlueprints')
             .withPathSensitivity(PathSensitivity.RELATIVE)
     // PackageConventionDocTest 가 읽는 패키지 구조 규약(이슈 #108). 이 문서는 "무엇을 어디에
     // 두는가" 를 정하는데, 낡으면 다음 사람이 틀린 구조로 만들고도 아무도 안 알려 준다.
     // 규약이 없어서 chat 과 chatweb 이 뭉갠 것이 정확히 그 실패였다(#93).
-    inputs.file(file('../docs/02-architecture/backend-implementation-guide.md'))
+    inputs.file(file('../docs/architecture/backend-implementation-guide.md'))
             .withPropertyName('packageConvention')
             .withPathSensitivity(PathSensitivity.RELATIVE)
     // DecisionLogTest 가 읽는 ADR 로그(이슈 #15). 인덱스 앵커와 본문이 어긋나도 렌더링은
     // 실패하지 않는다 — 링크가 죽어도 아무도 모른다. 그래서 테스트가 지키는데, 입력으로
     // 선언하지 않으면 ADR 만 고쳤을 때 그 테스트가 아예 돌지 않는다.
-    inputs.files(fileTree(dir: file('../docs/99-decisions'), include: '**/*'))
+    inputs.files(fileTree(dir: file('../docs/adr'), include: '**/*'))
             .withPropertyName('decisionLog')
             .withPathSensitivity(PathSensitivity.RELATIVE)
-    // DocDriftTest 가 읽는 로드맵·구현현황(이슈 #15).
-    inputs.files(fileTree(dir: file('../docs/05-build'), include: '**/*'))
-            .withPropertyName('roadmapAndStatus')
-            .withPathSensitivity(PathSensitivity.RELATIVE)
     // DocDriftTest 가 읽는 ERD·테이블 스키마(이슈 #15).
-    inputs.files(fileTree(dir: file('../docs/03-database'), include: '**/*'))
+    inputs.files(fileTree(dir: file('../docs/domain'), include: '**/*'))
             .withPropertyName('databaseDocs')
             .withPathSensitivity(PathSensitivity.RELATIVE)
 
@@ -320,12 +316,12 @@ tasks.named('test') {
     inputs.files(fileTree(dir: file('../app/lib/v2'), include: '**/*.dart'))
             .withPropertyName('appV2')
             .withPathSensitivity(PathSensitivity.RELATIVE)
-    // 같은 테스트가 읽는 화면 명세·정보구조·프론트 구조. 02-architecture 는 backend/ 만
+    // 같은 테스트가 읽는 화면 명세·정보구조·프론트 구조. architecture 는 backend/ 만
     // 선언돼 있었어서 바로 아래 .md(frontend-structure.md)가 빠져 있었다.
-    inputs.files(fileTree(dir: file('../docs/01-design'), include: '**/*'))
+    inputs.files(fileTree(dir: file('../docs/design'), include: '**/*'))
             .withPropertyName('designDocs')
             .withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(fileTree(dir: file('../docs/02-architecture'), include: '*.md'))
+    inputs.files(fileTree(dir: file('../docs/architecture'), include: '*.md'))
             .withPropertyName('architectureDocs')
             .withPathSensitivity(PathSensitivity.RELATIVE)
     // MigrationChecksAreCompleteTest 가 읽는 운영 스크립트. 여기가 빠지면 스크립트에서

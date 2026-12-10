@@ -30,7 +30,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 글에 누른 반응 하나 — 이슈 #169, ADR-0016 결정 2, 문서는 {@code docs/03-database/schema.md §9}.
+ * 글에 누른 반응 하나 — 이슈 #169, ADR-0016 결정 2, 문서는 {@code docs/domain/schema.md §9}.
  *
  * <h2>사용자당 글마다 <b>여럿</b>이다</h2>
  * <p>{@code UNIQUE (post_id, user_id, type)} 이 이 표의 불변식이다. 도움돼요·귀여워요·공감은

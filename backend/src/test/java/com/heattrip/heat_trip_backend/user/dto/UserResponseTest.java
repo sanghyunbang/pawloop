@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
- * {@code GET /auth/me} 응답이 계약(docs/04-api/openapi.yaml 의 {@code User})과 같은 모양인지 본다.
+ * {@code GET /auth/me} 응답이 계약(docs/api/openapi.yaml 의 {@code User})과 같은 모양인지 본다.
  * 이슈 #7 · 정책 #21("계약과의 정합").
  */
 class UserResponseTest {

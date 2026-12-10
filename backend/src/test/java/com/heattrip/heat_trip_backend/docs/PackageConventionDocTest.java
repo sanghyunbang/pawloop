@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
  */
 class PackageConventionDocTest {
 
-    private static final String GUIDE = "02-architecture/backend-implementation-guide.md";
+    private static final String GUIDE = "architecture/backend-implementation-guide.md";
 
     private static final String QUOTE = String.valueOf((char) 34);
     private static final char LF = (char) 10;

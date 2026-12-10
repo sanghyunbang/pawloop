@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * 신고 사유의 닫힌 목록 — 이슈 #82. 어휘의 출처는 계약이다
- * ({@code docs/04-api/openapi.yaml} 의 신고 오퍼레이션).
+ * ({@code docs/api/openapi.yaml} 의 신고 오퍼레이션).
  *
  * <h2>왜 자유 서술이 아닌가</h2>
  * <p>처음에는 자유 서술 한 칸으로 만들었다가 되돌렸다. <b>계약이 이미 어휘를 정해 뒀는데</b>

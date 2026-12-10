@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// 디자인 토큰 — `docs/01-design/design-system.md` §2 · §7 의 코드 쪽.
+/// 디자인 토큰 — `docs/design/design-system.md` §2 · §7 의 코드 쪽.
 ///
 /// ## 흰 바탕, 색은 버튼과 외곽선에 (#447)
 ///

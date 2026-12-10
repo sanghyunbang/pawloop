@@ -1,6 +1,6 @@
 # Pawloop 백엔드 (`backend/`)
 
-반려동물 산책·가족 케어·채팅·커뮤니티·반려동반 장소 지도를 받치는 Spring Boot API 서버입니다. 제품 전체의 소개는 [저장소 루트 README](../README.md), 구조 서술은 [백엔드 구조](../docs/02-architecture/backend-structure.md), 계약은 [`docs/04-api/openapi.yaml`](../docs/04-api/openapi.yaml) 이 정본입니다.
+반려동물 산책·가족 케어·채팅·커뮤니티·반려동반 장소 지도를 받치는 Spring Boot API 서버입니다. 제품 전체의 소개는 [저장소 루트 README](../README.md), 구조 서술은 [백엔드 구조](../docs/architecture/backend-structure.md), 계약은 [`docs/api/openapi.yaml`](../docs/api/openapi.yaml) 이 정본입니다.
 
 [![Java](https://img.shields.io/badge/Java-21-007396?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.x-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -28,7 +28,7 @@
 
 - Java 21 · Spring Boot 3.5.x (Web · WebFlux `WebClient` · Data JPA · Validation · Security/OAuth2 Client)
 - MySQL 8 + `hibernate-spatial` (산책 경로 `LINESTRING SRID 4326`)
-- Spring Modulith — 모듈 경계 구조 검사만([ADR-0012](../docs/99-decisions/decision-log.md))
+- Spring Modulith — 모듈 경계 구조 검사만([ADR-0012](../docs/adr/decision-log.md))
 - AWS S3 / CloudFront — 미디어
 - Spring AI(OpenAI) — 운영 오류 요약(`observability/ai`)에만
 - Actuator + Micrometer + Prometheus · Grafana(`grafana/`)

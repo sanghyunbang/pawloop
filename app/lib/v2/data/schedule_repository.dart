@@ -9,7 +9,7 @@
 // ## version 은 쿼리로 간다
 //
 // `PATCH /api/schedules/{id}?version=3`. 본문이 아닌 이유는 부분 수정 본문에 필수 필드를
-// 둘 수 없기 때문이다(ADR-0017 규약 4) — 자세한 것은 `docs/04-api/api-spec.md` §16.3.
+// 둘 수 없기 때문이다(ADR-0017 규약 4) — 자세한 것은 `docs/api/api-spec.md` §16.3.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

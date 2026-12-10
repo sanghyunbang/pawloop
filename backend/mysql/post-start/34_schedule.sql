@@ -12,7 +12,7 @@
 -- 시계라 미래를 못 넣는다), `walk` 은 끝난 산책이다. 앞으로 할 일을 적을 자리가 한 곳도 없다.
 --
 -- 그래서 가족은 병원 일정을 **채팅으로** 조율하고, 그 결정은 스크롤 위로 사라진다
--- (`docs/00-product/feature-family-care.md` S3 가 그 장면을 그대로 적고 있다).
+-- (`docs/product/feature-family-care.md` S3 가 그 장면을 그대로 적고 있다).
 --
 -- ─────────────────────────────────────────────────
 -- owner_kind + owner_ref — chat_room 과 같은 방식이다
@@ -64,7 +64,7 @@
 -- 감정 여행 시절에 `schedule` 이라는 표가 있었다 — 여행 일정
 -- (`schedule_id, user_id, title, content, date_from, date_to, created_at, updated_at`)이고
 -- `journey.schedule_id` 가 그것을 가리킨다. 코드는 #94 가 지웠지만 **표는 남겨 뒀다**
--- (`docs/03-database/schema.md` 부록 A 가 그 목록을 들고 있다).
+-- (`docs/domain/schema.md` 부록 A 가 그 목록을 들고 있다).
 --
 -- 실측으로 확인했다 — dev DB(localhost:3306 heat_trip_db)에 그 표가 그대로 있고 컬럼 여덟에
 -- 들어오는 FK 가 `journey.schedule_id` 하나다.

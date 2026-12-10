@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * 인가 경계 회귀 방어 — 이슈 #23-D.
  *
  * SecurityConfig 의 permitAll 목록에 "/auth/**" 를 통째로 넣으면 회원 탈퇴(DELETE /auth/me)가
- * Spring Security 인가 계층을 거치지 않는다. 계약(docs/04-api/openapi.yaml)이 선언한 401 보장이
+ * Spring Security 인가 계층을 거치지 않는다. 계약(docs/api/openapi.yaml)이 선언한 401 보장이
  * 실제로는 성립하지 않는 상태였다. 이 테스트는 그 상태로 되돌아가면 빨간불이 된다.
  */
 @SpringBootTest

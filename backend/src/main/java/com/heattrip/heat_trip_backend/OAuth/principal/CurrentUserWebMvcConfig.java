@@ -28,7 +28,7 @@ public class CurrentUserWebMvcConfig implements WebMvcConfigurer {
         // 문서화한다 — 실측으로 /v3/api-docs 의 오퍼레이션 33개가 그렇게 오염됐다.
         // 런타임은 멀쩡하지만(리졸버가 먼저 잡는다) 깨지는 건 계약이다: Swagger UI 의 Try it out 이
         // 없는 파라미터를 요구하고, openapi-generator 로 뽑은 클라이언트는 33개 시그니처가 틀린다.
-        // 손으로 쓴 정본(docs/04-api/openapi.yaml)에는 그 파라미터가 없으므로 정본과 생성본이 갈린다.
+        // 손으로 쓴 정본(docs/api/openapi.yaml)에는 그 파라미터가 없으므로 정본과 생성본이 갈린다.
         //
         // 여기 한 곳에서 끈다. 대안은 컨트롤러 33곳에 @Parameter(hidden = true) 를 붙이는 것이고,
         // 그건 아홉 번째 컨트롤러에서 다시 빠진다.

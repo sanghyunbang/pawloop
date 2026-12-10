@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 약관 동의 — 이슈 #190. 계약은 {@code docs/04-api/openapi.yaml} 의 {@code /api/consents} 다.
+ * 약관 동의 — 이슈 #190. 계약은 {@code docs/api/openapi.yaml} 의 {@code /api/consents} 다.
  *
  * <h2>인가 (📌 #86 원칙 4)</h2>
  * <ul>

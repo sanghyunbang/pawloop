@@ -267,7 +267,7 @@ class CareSchemaMigrationExecutionTest {
     void aLegacyCareLogWithNotNullDogId_aborts() throws Exception {
         try (Fixture db = fixture()) {
             db.createParents();
-            // docs/03-database/schema.md §17 이 오래 적어 온 계획 모양이다.
+            // docs/domain/schema.md §17 이 오래 적어 온 계획 모양이다.
             db.exec("""
                     CREATE TABLE care_log (
                         id      BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,

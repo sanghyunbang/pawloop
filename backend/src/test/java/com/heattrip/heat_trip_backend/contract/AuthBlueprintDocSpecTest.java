@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * 인증 <b>구현 청사진</b> 문서가 shipped 사실과 어긋나지 않는지 본다 — 이슈 #9.
  *
- * <p>왜 계약(`docs/04-api/openapi.yaml`)과 따로 잠그는가: 그 문서는 "서버가 무엇을 약속하는가"
- * 이고 `docs/02-architecture/backend/auth.md` 는 "다음 사람이 무엇을 만들어야 하는가" 다.
+ * <p>왜 계약(`docs/api/openapi.yaml`)과 따로 잠그는가: 그 문서는 "서버가 무엇을 약속하는가"
+ * 이고 `docs/architecture/backend/auth.md` 는 "다음 사람이 무엇을 만들어야 하는가" 다.
  * 후자가 낡으면 계약은 멀쩡한데 <b>다음 사람이 틀린 설계를 지시받는다.</b> 실제로 그랬다 —
  * #9 이전의 이 문서는 로그아웃 폐기를 {@code long deleteByTokenHash(String)} 로 하라고 적고
  * 있었다. 그대로 만들면 폐기가 삭제가 되고, 폐기된 RT 와 없는 RT 를 구별할 수 없게 되어
@@ -42,14 +42,14 @@ class AuthBlueprintDocSpecTest {
     private static Path locateAuthBlueprint() {
         Path cursor = Paths.get("").toAbsolutePath();
         while (cursor != null) {
-            Path candidate = cursor.resolve("docs").resolve("02-architecture")
+            Path candidate = cursor.resolve("docs").resolve("architecture")
                     .resolve("backend").resolve("auth.md");
             if (Files.exists(candidate)) {
                 return candidate;
             }
             cursor = cursor.getParent();
         }
-        throw new IllegalStateException("docs/02-architecture/backend/auth.md 를 찾지 못했다. 작업 디렉터리: "
+        throw new IllegalStateException("docs/architecture/backend/auth.md 를 찾지 못했다. 작업 디렉터리: "
                 + Paths.get("").toAbsolutePath());
     }
 

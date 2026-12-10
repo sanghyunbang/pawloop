@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>고치려면 "이 id 가 아직 있는가" 를 물어야 하는데, {@code social} 이
  * {@code user.repository.UserRepository} 를 직접 부르면 안 된다 — 규약이 이렇게 적어 뒀다
- * ({@code docs/02-architecture/backend-implementation-guide.md} §2.3).
+ * ({@code docs/architecture/backend-implementation-guide.md} §2.3).
  *
  * <blockquote>
  * 리포지토리를 남이 직접 부르는 것은 공용 어휘가 아니라 <b>그냥 새는 것</b>이다.

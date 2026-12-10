@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>"안 쓰기로 했다" 는 결정은 문서에만 있으면 반년 뒤에 잊힌다. 누군가 "서울 산책로가
  * 부족한데 이거 있네" 하고 받아 넣는 순간, <b>오류 없이</b> 라이선스 위반이 된다.
- * {@code docs/02-architecture/external-data.md} 가 스스로 적어 둔 검사가 이것이다 —
+ * {@code docs/architecture/external-data.md} 가 스스로 적어 둔 검사가 이것이다 —
  * "{@code grep -r OA-11986} 이 0 이어야 합니다".
  *
  * <h2>문서 한 곳은 예외다</h2>
@@ -50,7 +50,7 @@ class RestrictedGeoDataTest {
      * <p>둘 다 <b>이름으로</b> 적는다. 문자열을 쪼개 숨기는 방법(`"OA" + "-11986"`)도 있지만,
      * 그러면 검사가 무엇을 막는지 읽는 사람이 알아보기 어려워진다.
      */
-    private static final String EXPLAINER = "docs/02-architecture/external-data.md";
+    private static final String EXPLAINER = "docs/architecture/external-data.md";
 
     private static final String SELF =
             "backend/src/test/java/com/heattrip/heat_trip_backend/contract/RestrictedGeoDataTest.java";
@@ -65,7 +65,7 @@ class RestrictedGeoDataTest {
      *
      * <pre>
      * Expecting empty but was: [".claude/worktrees/…/RestrictedGeoDataTest.java",
-     *                           ".claude/worktrees/…/docs/02-architecture/external-data.md"]
+     *                           ".claude/worktrees/…/docs/architecture/external-data.md"]
      * </pre>
      *
      * <p>{@code .gitignore:30} 의 {@code /.claude/worktrees/} 가 이미 무시하는 경로다. "저장소에

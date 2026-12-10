@@ -2,7 +2,7 @@
 //
 // ## 무엇이 어긋나 있었나 (2026-09-05)
 //
-// `docs/00-product/legal-lbs-compliance.md` 는 다섯 곳에서 "제16조, 1년 보관 의무" 라고
+// `docs/product/legal-lbs-compliance.md` 는 다섯 곳에서 "제16조, 1년 보관 의무" 라고
 // 적었고, 배포되는 약관 `location_ko.md` 와 `privacy_ko.md` 는 "제16조제2항에 따라
 // 6개월 이상" 이라고 적었다. 같은 조문에 다른 숫자가 붙어 있었다.
 //
@@ -26,7 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 File get _locationTerms => File('assets/terms/location_ko.md');
 File get _privacy => File('assets/terms/privacy_ko.md');
-File get _complianceDoc => File('../docs/00-product/legal-lbs-compliance.md');
+File get _complianceDoc => File('../docs/product/legal-lbs-compliance.md');
 
 String _read(File f) {
   if (!f.existsSync()) {

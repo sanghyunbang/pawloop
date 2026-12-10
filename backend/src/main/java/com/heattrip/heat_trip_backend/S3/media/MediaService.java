@@ -48,7 +48,7 @@ import java.util.stream.Collectors;
  * 보안 구멍은 아니다 — 옛 값은 이메일이거나 {@code provider_socialId} 라 순수 숫자인 새 값과
  * 겹칠 수 없으므로 남의 파일이 열리지는 않는다(fail-closed).
  *
- * <p>백필 여부의 결정과 SQL 은 {@code docs/03-database/migration.md} §3-1 에 있다.
+ * <p>백필 여부의 결정과 SQL 은 {@code docs/domain/migration.md} §3-1 에 있다.
  * 여기서 두 형식을 함께 받아 주는 과도기 코드는 <b>일부러 넣지 않는다</b> — 그런 코드는
  * "언제 지우는가"의 주인이 없어 영구히 남고, 그 자체가 소유권 판정을 느슨하게 만든다.
  *

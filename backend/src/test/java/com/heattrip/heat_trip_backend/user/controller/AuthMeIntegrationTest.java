@@ -206,7 +206,7 @@ class AuthMeIntegrationTest extends AbstractMySqlIntegrationTest {
         MvcResult result = mockMvc.perform(get("/auth/me")).andReturn();
 
         assertThat(result.getResponse().getStatus()).isEqualTo(401);
-        // 계약(docs/04-api/openapi.yaml components/responses/Unauthorized)이 이 모양을 선언한다.
+        // 계약(docs/api/openapi.yaml components/responses/Unauthorized)이 이 모양을 선언한다.
         // 예전에는 계약이 JSON Error 본문을 선언했는데 서버는 본문을 준 적이 없다 — 앱이 계약대로
         // error.code 로 분기하면 파싱에서 깨진다. 계약을 실제 동작에 맞췄으니 동작도 잠근다. (#5)
         assertThat(body(result))
