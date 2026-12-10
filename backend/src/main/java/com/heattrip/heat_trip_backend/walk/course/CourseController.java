@@ -24,7 +24,7 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 
 /**
- * 코스 — 이슈 #339. 계약은 {@code docs/04-api/openapi.yaml} 의 {@code /api/courses} 다.
+ * 코스 — 이슈 #339. 계약은 {@code docs/api/openapi.yaml} 의 {@code /api/courses} 다.
  *
  * <h2>인가 (📌 #86 원칙 4)</h2>
  * <ul>

@@ -86,7 +86,7 @@ class BootAssetsTravelWithTheCloneTest {
         assertThat(broken)
                 .as("""
                         없거나 빈 자산이 있다. sigungu.json 이면 앱이 아예 안 뜬다 — \
-                        만드는 법은 docs/02-architecture/external-data.md 와 backend/tools/ 에 있다.""")
+                        만드는 법은 docs/architecture/external-data.md 와 backend/tools/ 에 있다.""")
                 .isEmpty();
     }
 

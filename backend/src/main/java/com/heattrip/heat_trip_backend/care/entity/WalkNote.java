@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 산책 주의사항 — <b>그룹당 한 장</b>. 이슈 #76, 문서는 {@code docs/03-database/schema.md §16}.
+ * 산책 주의사항 — <b>그룹당 한 장</b>. 이슈 #76, 문서는 {@code docs/domain/schema.md §16}.
  *
  * <h2>왜 한 장인가 — 문서 셋이 여러 장이라고 적고 있었다</h2>
  * <p>이슈 #76 이 정한 모양은 {@code walk_note(id, group_id FK, body, updated_by, updated_at)}

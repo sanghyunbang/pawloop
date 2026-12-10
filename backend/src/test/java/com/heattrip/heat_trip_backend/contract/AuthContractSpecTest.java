@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * 계약 문서 자체를 검증한다 — 이슈 #23.
  *
- * 왜 테스트인가: `docs/04-api/openapi.yaml` 은 "계약이 코드보다 우선"(#4)이라고 선언한 문서인데,
+ * 왜 테스트인가: `docs/api/openapi.yaml` 은 "계약이 코드보다 우선"(#4)이라고 선언한 문서인데,
  * 응답 스키마에 `required` 가 하나도 없어서 `{}` 빈 객체가 유효한 `AuthTokens` 이고 유효한 `User` 였다.
  * 즉 검증 기능이 꺼져 있었다. 사람이 리뷰로만 막으면 같은 상태로 되돌아간다.
  *
@@ -51,17 +51,17 @@ class AuthContractSpecTest {
         spec = (Map<String, Object>) new Yaml().load(openApiRaw);
     }
 
-    /** 테스트 작업 디렉터리(backend/)에서 위로 올라가며 docs/04-api 를 찾는다. */
+    /** 테스트 작업 디렉터리(backend/)에서 위로 올라가며 docs/api 를 찾는다. */
     private static Path locateApiDocsDir() {
         Path cursor = Paths.get("").toAbsolutePath();
         while (cursor != null) {
-            Path candidate = cursor.resolve("docs").resolve("04-api");
+            Path candidate = cursor.resolve("docs").resolve("api");
             if (Files.exists(candidate.resolve("openapi.yaml"))) {
                 return candidate;
             }
             cursor = cursor.getParent();
         }
-        throw new IllegalStateException("docs/04-api/openapi.yaml 을 찾지 못했다. 작업 디렉터리: "
+        throw new IllegalStateException("docs/api/openapi.yaml 을 찾지 못했다. 작업 디렉터리: "
                 + Paths.get("").toAbsolutePath());
     }
 

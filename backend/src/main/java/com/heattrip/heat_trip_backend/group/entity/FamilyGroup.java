@@ -21,7 +21,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * 가족 케어 그룹 한 행 — 이슈 #75, 근거 ADR-0011. 문서는 {@code docs/03-database/schema.md §11}.
+ * 가족 케어 그룹 한 행 — 이슈 #75, 근거 ADR-0011. 문서는 {@code docs/domain/schema.md §11}.
  *
  * <h2>컬럼이 셋뿐인 것이 이 표의 요점이다</h2>
  * <p>{@code invite_code} 도 멤버십도 여기 없다.

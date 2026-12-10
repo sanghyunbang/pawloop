@@ -1,6 +1,6 @@
 // lib/features/auth/data/dto/auth_tokens.dart
 //
-// 계약 `AuthTokens` (docs/04-api/openapi.yaml) 의 앱쪽 표현.
+// 계약 `AuthTokens` (docs/api/openapi.yaml) 의 앱쪽 표현.
 //
 // ## 왜 이 파일이 생겼나
 //

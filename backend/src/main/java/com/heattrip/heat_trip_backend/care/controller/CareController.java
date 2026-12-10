@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * 오늘의 케어 공유와 산책 주의사항 — 이슈 #76.
- * 계약은 {@code docs/04-api/openapi.yaml} 의 {@code /api/groups/{groupId}/care-logs} ·
+ * 계약은 {@code docs/api/openapi.yaml} 의 {@code /api/groups/{groupId}/care-logs} ·
  * {@code /walk-notes} 다.
  *
  * <h2>인가 (📌 #86 원칙 4)</h2>

@@ -30,7 +30,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 
 /**
- * 커뮤니티 댓글 한 줄 — 이슈 #169, 문서는 {@code docs/03-database/schema.md §8}.
+ * 커뮤니티 댓글 한 줄 — 이슈 #169, 문서는 {@code docs/domain/schema.md §8}.
  *
  * <h2>글이 사라지면 함께 사라진다</h2>
  * <p>{@code post} 로의 FK 가 {@code ON DELETE CASCADE} 다. 안 그러면 지운 글의 댓글이

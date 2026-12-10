@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * {@code /auth} 표면이 계약({@code docs/04-api/openapi.yaml})과 <b>실제로</b> 같은지 끝까지
+ * {@code /auth} 표면이 계약({@code docs/api/openapi.yaml})과 <b>실제로</b> 같은지 끝까지
  * 돌려 본다 — 이슈 #10.
  *
  * <h2>왜 통합인가</h2>

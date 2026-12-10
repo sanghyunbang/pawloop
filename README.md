@@ -4,11 +4,11 @@
 > 산책 GPS 트래킹 · 반려동반 장소 지도 · 가족 케어 공유 · 일정 · 커뮤니티 · 채팅 — Flutter 앱과 Spring Boot 서버를 함께 담은 모노레포입니다.
 
 <p>
-  <img src="docs/01-design/screens/home-top.jpg" width="156" alt="홈 — 오늘의 산책과 케어" />
-  <img src="docs/01-design/screens/explore-map.jpg" width="156" alt="지도 — 반려동반 장소·병원·산책로" />
-  <img src="docs/01-design/screens/walk-tracking.jpg" width="156" alt="산책 — GPS 경로 기록과 라이브 스탯" />
-  <img src="docs/01-design/screens/schedule.jpg" width="156" alt="일정 — 월 달력과 담당자" />
-  <img src="docs/01-design/screens/chat-room.jpg" width="156" alt="채팅 — 가족 방" />
+  <img src="docs/design/screens/home-top.jpg" width="156" alt="홈 — 오늘의 산책과 케어" />
+  <img src="docs/design/screens/explore-map.jpg" width="156" alt="지도 — 반려동반 장소·병원·산책로" />
+  <img src="docs/design/screens/walk-tracking.jpg" width="156" alt="산책 — GPS 경로 기록과 라이브 스탯" />
+  <img src="docs/design/screens/schedule.jpg" width="156" alt="일정 — 월 달력과 담당자" />
+  <img src="docs/design/screens/chat-room.jpg" width="156" alt="채팅 — 가족 방" />
 </p>
 
 <sub>실기기(1440×3040) 캡처입니다. 2026 관광데이터 활용 공모전에 낸 기능설명서에 쓴 것과 같습니다.</sub>
@@ -65,13 +65,13 @@
 한 코드베이스로 양대 스토어에 올립니다. 지도는 국내 좌표·POI 품질 때문에 네이버를 골랐습니다.
 
 **서버** — Java 21 · Spring Boot 3.5.4 · Spring Modulith · JPA · JWT
-모듈 경계를 **구조 검사**로 강제하되 이벤트는 들이지 않았습니다 → [ADR-0012](docs/99-decisions/decision-log.md)
+모듈 경계를 **구조 검사**로 강제하되 이벤트는 들이지 않았습니다 → [ADR-0012](docs/adr/decision-log.md)
 
 **DB** — MySQL 8 + `hibernate-spatial`
-경로는 `LINESTRING`, 장소는 0.02° 격자 캐시입니다. **`SPATIAL INDEX` 는 만들지 않습니다** → [ADR-0015](docs/99-decisions/decision-log.md)
+경로는 `LINESTRING`, 장소는 0.02° 격자 캐시입니다. **`SPATIAL INDEX` 는 만들지 않습니다** → [ADR-0015](docs/adr/decision-log.md)
 
-**계약** — `docs/04-api/openapi.yaml` 하나가 정본
-앱과 서버가 같은 문서를 보고, 스펙 테스트가 컨트롤러 매핑과 대조합니다 → [ADR-0017](docs/99-decisions/decision-log.md)
+**계약** — `docs/api/openapi.yaml` 하나가 정본
+앱과 서버가 같은 문서를 보고, 스펙 테스트가 컨트롤러 매핑과 대조합니다 → [ADR-0017](docs/adr/decision-log.md)
 
 **관측** — Micrometer · Prometheus · Grafana
 폴링의 빈 응답 비율처럼 **설계를 바꿀 근거**가 되는 수만 봅니다.
@@ -142,13 +142,13 @@
 
 `AUTO_INCREMENT` 는 배정 시점에 정해지고 가시성은 커밋 시점에 생깁니다. `id` 를 커서로 쓰면 **늦게 커밋된 작은 id 를 영구히 건너뜁니다.** 그래서 방마다 `room_seq` 를 발급하고, 발급은 MySQL 이 문서로 제시한 한 문장(`UPDATE … SET last_seq = LAST_INSERT_ID(last_seq + 1)`)으로 합니다. 스레드 20개를 같은 방에 붙여 재 보니, 읽고-더해-쓰는 판은 **20개 중 17개가 죽었습니다.**
 
-미읽음은 캐시가 아니라 `room.last_seq − member.last_read_seq` 뺄셈이고, 지워진 말도 목록에서 빼지 않습니다 — 빼면 그 번호가 클라이언트에 도달하지 않아 뱃지가 영원히 안 지워집니다. → [ADR-0011](docs/99-decisions/decision-log.md)
+미읽음은 캐시가 아니라 `room.last_seq − member.last_read_seq` 뺄셈이고, 지워진 말도 목록에서 빼지 않습니다 — 빼면 그 번호가 클라이언트에 도달하지 않아 뱃지가 영원히 안 지워집니다. → [ADR-0011](docs/adr/decision-log.md)
 
 ### 2. 이미 보낸 말이 바뀌면 폴링이 못 봅니다 — 축을 하나 더 놨습니다
 
-델타는 커서보다 **큰** 번호만 줍니다. 그래서 남이 지운 말도, 반응이 붙은 말도 영영 오지 않았습니다. 방 단위 **변경 번호**를 따로 발급해 바뀐 행에 찍고 응답에 `changed` 를 더했습니다. `room_seq` 를 다시 발급하는 길은 기각했습니다 — 오래된 말이 대화 맨 아래로 뛰고 모두의 미읽음이 1 늘기 때문입니다. → [ADR-0023](docs/99-decisions/decision-log.md)
+델타는 커서보다 **큰** 번호만 줍니다. 그래서 남이 지운 말도, 반응이 붙은 말도 영영 오지 않았습니다. 방 단위 **변경 번호**를 따로 발급해 바뀐 행에 찍고 응답에 `changed` 를 더했습니다. `room_seq` 를 다시 발급하는 길은 기각했습니다 — 오래된 말이 대화 맨 아래로 뛰고 모두의 미읽음이 1 늘기 때문입니다. → [ADR-0023](docs/adr/decision-log.md)
 
-<p><img src="docs/01-design/references/ours-452-chat-reaction.jpg" width="680" alt="길게 눌러 고른 반응이 칩으로 붙고, 남이 누른 반응이 폴링에 따라온다" /></p>
+<p><img src="docs/design/references/ours-452-chat-reaction.jpg" width="680" alt="길게 눌러 고른 반응이 칩으로 붙고, 남이 누른 반응이 폴링에 따라온다" /></p>
 
 ### 3. 멱등을 DB 제약 위에 세웁니다
 
@@ -158,7 +158,7 @@
 
 ### 4. 좌표와 EXIF 는 기기에서 지우고 올립니다
 
-사진에는 촬영 위치가 실려 있습니다. 앱이 올리기 전에 다시 인코딩해 EXIF 를 지우고, 영상은 위치 상자를 덮은 뒤 흔적이 남으면 **올리지 않습니다.** 테스트가 나간 바이트를 값으로 잽니다. 좌표가 기기를 떠나는 경로 자체도 컴파일 타임 정책 한 곳으로 모았습니다. → [ADR-0018](docs/99-decisions/decision-log.md) · [위치정보법 정리](docs/00-product/legal-lbs-compliance.md)
+사진에는 촬영 위치가 실려 있습니다. 앱이 올리기 전에 다시 인코딩해 EXIF 를 지우고, 영상은 위치 상자를 덮은 뒤 흔적이 남으면 **올리지 않습니다.** 테스트가 나간 바이트를 값으로 잽니다. 좌표가 기기를 떠나는 경로 자체도 컴파일 타임 정책 한 곳으로 모았습니다. → [ADR-0018](docs/adr/decision-log.md) · [위치정보법 정리](docs/product/legal-lbs-compliance.md)
 
 ### 5. 마이그레이션은 문서가 아니라 검사입니다
 
@@ -190,9 +190,9 @@ README 의 그림도 같은 규칙 아래 있습니다. `scripts/build_diagrams.
 
 | 산책을 끝내면 | 오늘의 케어 | 장소 상세 |
 | :---: | :---: | :---: |
-| <img src="docs/01-design/screens/walk-finish.jpg" width="240" alt="산책 요약과 경로" /> | <img src="docs/01-design/screens/care-log.jpg" width="240" alt="가족이 함께 보는 케어 기록" /> | <img src="docs/01-design/screens/place-sheet-top.jpg" width="240" alt="반려동반 장소 상세" /> |
+| <img src="docs/design/screens/walk-finish.jpg" width="240" alt="산책 요약과 경로" /> | <img src="docs/design/screens/care-log.jpg" width="240" alt="가족이 함께 보는 케어 기록" /> | <img src="docs/design/screens/place-sheet-top.jpg" width="240" alt="반려동반 장소 상세" /> |
 
-레퍼런스와 우리 화면의 전·후 캡처는 [`docs/01-design/references/`](docs/01-design/references/) 에 출처와 함께 모여 있습니다.
+레퍼런스와 우리 화면의 전·후 캡처는 [`docs/design/references/`](docs/design/references/) 에 출처와 함께 모여 있습니다.
 
 ---
 
@@ -214,7 +214,7 @@ cd ../backend
 
 환경값은 `.env` 에셋이 아니라 **컴파일 타임 `--dart-define`** 으로 들어갑니다 — 번들된 `.env` 는 APK 안에 원문 그대로 실려 나갑니다. 외부 API 서비스키는 **서버 환경변수로만** 존재하고 앱에는 지도 SDK 키 하나만 남습니다.
 
-설치·에뮬레이터·소셜 로그인 로컬 테스트는 [개발 환경 세팅](docs/05-build/setup.md)에 있습니다.
+설치·에뮬레이터·소셜 로그인 로컬 테스트는 [개발 환경 세팅](docs/setup.md)에 있습니다.
 
 ## 검증
 
@@ -233,19 +233,19 @@ bash scripts/local-ci.sh backend    # 하나만 (backend | app | docs)
 
 | | |
 | :--- | :--- |
-| [구현 현황](docs/05-build/implementation-status.md) | 화면·기능이 지금 어디까지 와 있는가 |
-| [결정 기록(ADR) 23건](docs/99-decisions/decision-log.md) | 무엇을 **고르지 않았는지**까지 적혀 있습니다 |
-| [시스템 개요](docs/02-architecture/system-overview.md) · [백엔드 구조](docs/02-architecture/backend-structure.md) · [프론트 구조](docs/02-architecture/frontend-structure.md) | 구성도와 패키지 규약 |
-| [ERD](docs/03-database/erd.md) · [스키마](docs/03-database/schema.md) | 표 39개의 DDL·제약·인덱스와 그 이유 |
-| [openapi.yaml](docs/04-api/openapi.yaml) · [API 명세](docs/04-api/api-spec.md) | 계약 정본과 사람이 읽는 판 |
-| [디자인 시스템](docs/01-design/design-system.md) · [화면 명세](docs/01-design/screen-spec.md) | 흰 바탕 · 외곽선 카드 · 코랄레드 하나 |
-| [제품 기획](docs/00-product/concept.md) · [페르소나](docs/00-product/personas.md) · [수익화](docs/00-product/monetization.md) | 왜 이 제품인가 |
+| [구현 현황](docs/archive/build-2026-09/implementation-status.md) | 화면·기능이 지금 어디까지 와 있는가 |
+| [결정 기록(ADR) 23건](docs/adr/decision-log.md) | 무엇을 **고르지 않았는지**까지 적혀 있습니다 |
+| [시스템 개요](docs/architecture/system-overview.md) · [백엔드 구조](docs/architecture/backend-structure.md) · [프론트 구조](docs/architecture/frontend-structure.md) | 구성도와 패키지 규약 |
+| [ERD](docs/domain/erd.md) · [스키마](docs/domain/schema.md) | 표 39개의 DDL·제약·인덱스와 그 이유 |
+| [openapi.yaml](docs/api/openapi.yaml) · [API 명세](docs/api/api-spec.md) | 계약 정본과 사람이 읽는 판 |
+| [디자인 시스템](docs/design/design-system.md) · [화면 명세](docs/design/screen-spec.md) | 흰 바탕 · 외곽선 카드 · 코랄레드 하나 |
+| [제품 기획](docs/product/concept.md) · [페르소나](docs/product/personas.md) · [수익화](docs/archive/business-2026-09/monetization.md) | 왜 이 제품인가 |
 
 ---
 
 ## 지금 상태
 
-커뮤니티 · 실데이터 지도 · 일정 · 크루 · 채팅(사진·답장·반응·변경 피드)까지 서버 연동이 끝났고, 운영 서버는 AWS EC2 에서 돌고 있습니다. 스토어는 원스토어에 올려 두었고 앱스토어는 심사 지침 1.2(사용자 생성 콘텐츠) 대응을 마치고 재제출을 준비 중입니다. 마일스톤은 [로드맵](docs/05-build/roadmap.md)에 있습니다.
+커뮤니티 · 실데이터 지도 · 일정 · 크루 · 채팅(사진·답장·반응·변경 피드)까지 서버 연동이 끝났고, 운영 서버는 AWS EC2 에서 돌고 있습니다. 스토어는 원스토어에 올려 두었고 앱스토어는 심사 지침 1.2(사용자 생성 콘텐츠) 대응을 마치고 재제출을 준비 중입니다. 마일스톤은 [로드맵](docs/archive/build-2026-09/roadmap.md)에 있습니다.
 
 <details>
 <summary><strong>자바 패키지가 <code>com.heattrip</code> 인 이유</strong></summary>
@@ -254,7 +254,7 @@ bash scripts/local-ci.sh backend    # 하나만 (backend | app | docs)
 
 이 프로젝트는 2026-07 에 **감정 여행 앱 heattrip → 반려 앱 Pawloop(포루프)** 로 피벗했습니다. 제품·도메인·화면은 전부 교체됐고, 앱 식별자도 2026-09-17 에 `app.pawloop` 으로 옮겼습니다([#597](https://github.com/sanghyunbang/pawloop/issues/597)). 저장소 이름은 2026-10-21 에 `pawloop` 으로 바꿨습니다([#788](https://github.com/sanghyunbang/pawloop/issues/788)).
 
-[ADR-0002](docs/99-decisions/decision-log.md)가 식별자 변경을 "스토어 등록 시점에 일괄 정리" 로 미뤄 뒀는데, 그 시점이 왔습니다. 식별자를 바꾸면 스토어 등록·재서명·OAuth 콘솔 재등록이 연쇄로 따라오므로, **첫 등록 전이 유일하게 싼 때**였습니다.
+[ADR-0002](docs/adr/decision-log.md)가 식별자 변경을 "스토어 등록 시점에 일괄 정리" 로 미뤄 뒀는데, 그 시점이 왔습니다. 식별자를 바꾸면 스토어 등록·재서명·OAuth 콘솔 재등록이 연쇄로 따라오므로, **첫 등록 전이 유일하게 싼 때**였습니다.
 
 아직 옛 이름이 남은 곳이 셋 있습니다 — Gradle group(`com.heattrip`), DB 이름(`heat_trip_db`), Dart 패키지명(`heat_trip_flutter`). 셋 다 **사용자에게 안 보이고** 스토어 등록과도 무관해서 미뤄 둔 것입니다. 바꾸는 값보다 바꾸다 깨뜨릴 위험이 큽니다.
 

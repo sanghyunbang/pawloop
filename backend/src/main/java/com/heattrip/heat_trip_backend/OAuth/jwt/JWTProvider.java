@@ -69,7 +69,7 @@ public class JWTProvider implements AccessTokenIssuer {
 
     /**
      * 액세스 토큰의 유효 시간(초).
-     * API 계약(docs/04-api/openapi.yaml)의 AuthTokens.expiresIn 에 그대로 실어 보낼 값이다.
+     * API 계약(docs/api/openapi.yaml)의 AuthTokens.expiresIn 에 그대로 실어 보낼 값이다.
      * @return 만료까지 남는 초 (예: 3600)
      */
     public long getExpiresInSeconds() {
@@ -85,7 +85,7 @@ public class JWTProvider implements AccessTokenIssuer {
      * 그래서 토큰 하나로 세 가지 subject 규약이 공존했다. 이제 그 둘은 컴파일되지 않는다. (이슈 #5)
      *
      * <p>클레임은 {@code sub}·{@code role}·{@code iat}·{@code exp} 넷뿐이다.
-     * {@code jti}·{@code prv} 는 계약(docs/04-api/openapi.yaml)이 이슈 #9 를 소유자로 지정해 두었다.
+     * {@code jti}·{@code prv} 는 계약(docs/api/openapi.yaml)이 이슈 #9 를 소유자로 지정해 두었다.
      *
      * @param userId users 테이블 PK. null 이면 {@link IllegalArgumentException}
      * @param role 사용자 권한 정보 (예: "ROLE_USER")

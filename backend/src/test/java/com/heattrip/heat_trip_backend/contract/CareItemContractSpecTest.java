@@ -58,7 +58,7 @@ class CareItemContractSpecTest {
         // 파일이 없으면 requireFile 이 여기서 던진다. skip 이 아니다 — 못 읽고 통과하면
         // 이 테스트는 아무것도 지키지 않으면서 초록불만 낸다.
         String raw = Files.readString(
-                TestProjectPaths.requireFile("../docs/04-api/openapi.yaml"), StandardCharsets.UTF_8);
+                TestProjectPaths.requireFile("../docs/api/openapi.yaml"), StandardCharsets.UTF_8);
         spec = (Map<String, Object>) new Yaml().load(raw);
     }
 

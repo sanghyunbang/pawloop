@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 푸시 — 기기 토큰 등록과 전체 끄기 (이슈 #83). 계약은 {@code docs/04-api/openapi.yaml} 의 {@code Push} 태그다.
+ * 푸시 — 기기 토큰 등록과 전체 끄기 (이슈 #83). 계약은 {@code docs/api/openapi.yaml} 의 {@code Push} 태그다.
  *
  * <ul>
  *   <li><b>인증</b> — {@code SecurityConfig} 의 {@code anyRequest().authenticated()} 가 받는다.

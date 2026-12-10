@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /**
  * springdoc 이 <b>생성하는</b> OpenAPI({@code /v3/api-docs})가 손으로 쓴 정본과 갈라지지 않는지 본다 — 이슈 #5.
  *
- * <p>왜 필요한가: {@code AuthContractSpecTest} 는 저장소 안의 {@code docs/04-api/openapi.yaml} 만 읽는다.
+ * <p>왜 필요한가: {@code AuthContractSpecTest} 는 저장소 안의 {@code docs/api/openapi.yaml} 만 읽는다.
  * 그런데 앱 팀이 Swagger UI 의 "Try it out" 으로 만지고 클라이언트를 뽑는 대상은 <b>생성본</b>이다.
  * 두 문서가 갈라지면 정본 쪽 테스트는 전부 초록불인 채로 앱만 깨진다.
  *
@@ -222,7 +222,7 @@ class GeneratedOpenApiSpecTest extends AbstractMySqlIntegrationTest {
     @SuppressWarnings("unchecked")
     private static java.util.Map<String, Map<String, Object>> handWrittenOperations() throws Exception {
         String raw = Files.readString(
-                TestProjectPaths.requireFile("../docs/04-api/openapi.yaml"), StandardCharsets.UTF_8);
+                TestProjectPaths.requireFile("../docs/api/openapi.yaml"), StandardCharsets.UTF_8);
         Map<String, Object> spec = (Map<String, Object>) new Yaml().load(raw);
         Map<String, Object> paths = (Map<String, Object>) spec.get("paths");
 

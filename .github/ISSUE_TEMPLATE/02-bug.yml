@@ -37,6 +37,14 @@ body:
     validations:
       required: true
   - type: textarea
+    id: spec
+    attributes:
+      label: 명세 — 어기는 줄
+      description: "이 버그가 어기는 명세 줄. 고친 PR 에서 명세의 '지금 어김: #이슈' 를 지웁니다. 그 기능의 명세가 아직 없으면 '없음' 이라고 적습니다 — 위의 기대 동작이 그 자리를 대신합니다."
+      placeholder: "`chat-polling FR-11` — 내가 보내는 사이 상대가 보낸 메시지도 보여 준다"
+    validations:
+      required: true
+  - type: textarea
     id: cause
     attributes:
       label: 원인 (아는 만큼)

@@ -33,7 +33,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 반려동물 프로필 — 이슈 #145, 문서는 {@code docs/03-database/schema.md §3}.
+ * 반려동물 프로필 — 이슈 #145, 문서는 {@code docs/domain/schema.md §3}.
  *
  * <h2>이 표가 없어서 막혀 있던 것들</h2>
  * <p>계약의 {@code WalkInput.dogId} 가 <b>필수</b>라 이 표 없이는 산책을 저장할 수 없었다.
@@ -139,7 +139,7 @@ public class Dog {
 
     /**
      * 프로필 사진의 <b>S3 objectKey</b> — 완성된 URL 이 아니다. URL 을 박으면 버킷·CDN 을
-     * 못 바꾼다({@code docs/02-architecture/backend/dogs.md} §6.5).
+     * 못 바꾼다({@code docs/architecture/backend/dogs.md} §6.5).
      *
      * <p>컬럼은 #145 가 미리 뒀고 <b>#448 이 업로드를 붙였다</b> — 지금은 값이 들어간다.
      * 비어 있으면 사진이 없는 것이고, 그때 화면이 {@link #characterKey} 로 내려간다.

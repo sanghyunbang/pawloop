@@ -157,7 +157,7 @@ class NicknameLimitIntegrationTest extends AbstractMySqlIntegrationTest {
         Map<String, Object> spec;
         try {
             spec = (Map<String, Object>) new Yaml().load(Files.readString(
-                    TestProjectPaths.requireFile("../docs/04-api/openapi.yaml"), StandardCharsets.UTF_8));
+                    TestProjectPaths.requireFile("../docs/api/openapi.yaml"), StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new IllegalStateException("openapi.yaml 을 읽지 못했다", e);
         }

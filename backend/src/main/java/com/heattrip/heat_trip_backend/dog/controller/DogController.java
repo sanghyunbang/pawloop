@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 반려동물 프로필 — 이슈 #145. 계약은 {@code docs/04-api/openapi.yaml} 의 {@code /api/dogs} 다.
+ * 반려동물 프로필 — 이슈 #145. 계약은 {@code docs/api/openapi.yaml} 의 {@code /api/dogs} 다.
  *
  * <h2>인가 (📌 #86 원칙 4)</h2>
  * <ul>

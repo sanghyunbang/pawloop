@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 섞여도 충돌하지는 않지만, 나눠 두면 한쪽의 맵 크기가 다른 쪽의 청소 주기에 영향을 주지 않는다.
  *
  * <p><b>인스턴스가 둘이 되면 실효 한도가 두 배다.</b> 맵이 프로세스 안에 있기 때문이다.
- * 채팅과 무관하게 지금 이미 있는 문제이고, {@code docs/02-architecture/refresh-token-redis.md}
+ * 채팅과 무관하게 지금 이미 있는 문제이고, {@code docs/architecture/refresh-token-redis.md}
  * 에 적혀 있다. 여기서 고치지 않는다 — 고치려면 공유 저장소가 필요하고 그건 별개 결정이다.
  */
 class RateLimitWindow {

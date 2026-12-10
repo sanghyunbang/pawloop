@@ -58,7 +58,7 @@ class ContractConventionsTest {
     @SuppressWarnings("unchecked")
     static void loadContract() throws IOException {
         String raw = Files.readString(
-                TestProjectPaths.requireFile("../docs/04-api/openapi.yaml"), StandardCharsets.UTF_8);
+                TestProjectPaths.requireFile("../docs/api/openapi.yaml"), StandardCharsets.UTF_8);
         spec = (Map<String, Object>) new Yaml().load(raw);
 
         paths = (Map<String, Object>) spec.get("paths");

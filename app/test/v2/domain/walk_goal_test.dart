@@ -67,7 +67,7 @@ void main() {
     late String spec;
 
     setUpAll(() {
-      final file = File('../docs/01-design/feature-spec.md');
+      final file = File('../docs/design/feature-spec.md');
       if (!file.existsSync()) {
         throw StateError('${file.path} 가 없다 — 경로가 바뀌었으면 이 테스트도 함께 고친다');
       }

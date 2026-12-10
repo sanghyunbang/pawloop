@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         판단 기준: **6개월 뒤에 "왜 이렇게 했지?"라는 질문이 나올 만한가.**
-        결정되면 `docs/99-decisions/decision-log.md`에 ADR로 기록하고, 이 이슈에 요약과 링크를 남긴 뒤 닫습니다.
+        결정되면 `docs/adr/NNNN-짧은-영문-이름.md` 를 새로 쓰고 [결정 기록 목록](https://github.com/sanghyunbang/pawloop/blob/main/docs/adr/README.md)에 한 줄 더한 뒤, 이 이슈에 링크를 남기고 닫습니다.
         결정을 기다리는 동안은 프로젝트 보드에서 Status 를 **확인 대기**로 둡니다(상태 라벨은 쓰지 않습니다).
   - type: textarea
     id: context

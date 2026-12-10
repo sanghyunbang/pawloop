@@ -30,8 +30,8 @@
 #     spring.config.import 로 읽는다
 #   - APK 안에 .env 가 없는지 확인하는 검증 커맨드 (setup.md)
 #   - 이력 서술 (아래 ALLOW · DEAD_HOST_ALLOW · OLD_SCHEME_ALLOW)
-#   - `docs/04-api/audit-2026-08/` 과 `docs/99-decisions/` — 그때의 파일을 줄번호까지
-#     인용한 기록이다. 고치면 기록이 거짓이 된다
+#   - 보관함 `docs/archive/` 와 옛 결정 기록 `docs/adr/decision-log.md` — 그때의 파일을
+#     줄번호까지 인용한 기록이다. 고치면 기록이 거짓이 된다(#891 에서 보관함으로 모았다)
 #
 # 새 드리프트 규칙을 더할 때는 RULES 에 한 줄 추가한다.
 
@@ -67,9 +67,10 @@ ALLOW='예전|걷어냈|걷어내|제거했|버렸|이력|더 이상|이제는|d
 # 옛 주소만 덩그러니 적힌 줄은 언제나 "그래서 지금은 뭐냐" 를 남긴다.
 #
 # grep -rn 의 출력은 `경로:줄번호:내용` 이라 경로도 이 패턴에 걸린다. 그래서
-# 기록 디렉터리 둘은 이름만으로 통과한다 — 그때의 파일을 줄번호까지 인용한
-# 기록이고, 고치면 기록이 거짓이 된다.
-RECORD_DIRS='audit-2026-08|99-decisions'
+# 기록 자리 둘은 경로만으로 통과한다 — 그때의 파일을 줄번호까지 인용한
+# 기록이고, 고치면 기록이 거짓이 된다. 경로를 통째로 적는다 — `adr` 처럼 짧게 적으면
+# 'address' 같은 낱말이 든 줄까지 통과한다.
+RECORD_DIRS='^docs/archive/|^docs/adr/decision-log\.md:'
 DEAD_HOST_ALLOW="$RECORD_DIRS"'|api\.pawloop\.app'
 OLD_SCHEME_ALLOW="$RECORD_DIRS"'|pawloop://'
 
@@ -176,7 +177,7 @@ scan() {
   fi
 }
 
-scan "앱 문서가 .env 를 현재형으로 말한다" "docs" '`\.env`|flutter_dotenv'
+scan "앱 문서가 .env 를 현재형으로 말한다" "docs" '`\.env`|flutter_dotenv' '*.md' "$ALLOW|$RECORD_DIRS"
 
 # 루트 README 도 본다. 저장소의 첫인상 문서인데 검사 밖에 있었고, 그 사이
 # 넉 달 전을 말하는 서술이 15곳까지 쌓였다(2026-09-02). grep -r 은 파일 하나에도

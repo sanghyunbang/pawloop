@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.NoSuchElementException;
 
 /**
- * 가족 그룹 — 이슈 #75. 계약은 {@code docs/04-api/openapi.yaml} 의 {@code /api/groups} 다.
+ * 가족 그룹 — 이슈 #75. 계약은 {@code docs/api/openapi.yaml} 의 {@code /api/groups} 다.
  *
  * <h2>인가 (📌 #86 원칙 4)</h2>
  * <p>두 경로 모두 인증이 필요하고, {@code SecurityConfig} 의 {@code anyRequest().authenticated()}

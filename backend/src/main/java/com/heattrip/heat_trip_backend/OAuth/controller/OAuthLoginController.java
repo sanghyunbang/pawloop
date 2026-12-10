@@ -55,7 +55,7 @@ public class OAuthLoginController {
     private static final String SPRING_OAUTH2_ENTRY_POINT = "/oauth2/authorization/";
 
     /**
-     * 계약({@code docs/04-api/openapi.yaml} 의 {@code components/parameters/Provider})의
+     * 계약({@code docs/api/openapi.yaml} 의 {@code components/parameters/Provider})의
      * enum 과 <b>같은 목록</b>이어야 한다. 여기서만 넓히면 계약에 없는 값이 302 로 통과한다.
      *
      * <p>{@code naver} 는 <b>없다</b> — ADR-0010 이 보류로 확정했고 계약 enum 에서도 뺐다.

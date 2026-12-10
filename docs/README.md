@@ -1,90 +1,105 @@
-# Pawloop(포루프) 문서 인덱스
+# 문서 지도
 
-> 반려동물(강아지 중심) **산책 · 동반장소 지도 · 커뮤니티** 앱 Pawloop(포루프)의 전체 문서 허브. 설계부터 의사결정까지 폴더(01~99) 순서대로 읽으면 시스템 전체 그림이 잡힙니다. — by cetaceaLab
+포루프(Pawloop)의 문서가 어디에 있고, 언제 읽고, 언제 고치는지 적은 곳입니다. 일을 시작할 때 여기부터 봅니다.
 
----
+처음이면 이 순서로 읽습니다: [제품 비전](product/vision.md) → [용어집](domain/glossary.md) → [명세 쓰기 규칙](writing-rules.md) → 아래 [관리 방식](#관리-방식--문서-명세-이슈-프로젝트).
 
-## 한 줄 소개
+## 한눈에 — 무엇이 어디에 있나
 
-**Pawloop(포루프)** = "반려동물과 함께 걷고, 동네 반려인들과 연결되는 공간".
-산책을 wedge로 좁게 시작해 **반려 일상 로그(산책→건강·식사·병원·동네) + 동반장소 지도 + 커뮤니티**로 확장하는 앱입니다. (기존 감정 여행 heattrip에서 2026-07 피벗, 감정 요소 전부 제거)
+| 알고 싶은 것 | 어디 |
+|---|---|
+| 무엇을 만들고, 얼마나 잘 해야 하나 | 저장소의 명세 — [`specs/`](specs/README.md) · [`product/nfr.md`](product/nfr.md) |
+| 왜 그렇게 정했나 | 저장소의 결정 기록 — [`adr/`](adr/README.md) |
+| 언제, 누가, 어떤 순서로 하나 | 깃헙 이슈와 [프로젝트 #2](https://github.com/users/sanghyunbang/projects/2) |
+| 이 저장소의 라벨·도메인 값 | [규약 #4](https://github.com/sanghyunbang/pawloop/issues/4) |
 
-- **프론트**: Flutter 3.44.4 / Dart 3.12.2 · flutter_naver_map · fl_chart · Fluent Emoji 3D · Pretendard
-- **백엔드**: Spring Boot + MySQL(공간형 POINT/LINESTRING — `SPATIAL INDEX` 는 만들지 않습니다, ADR-0015)
-- **외부 데이터**: 관광공사 KorPetTourService2(반려동반) · 행정안전부 인허가(동물병원·펫샵) · 두루누비(걷기여행길) · 동네 길과 놀이터(저장소 자산)
+같은 내용을 두 곳에 쓰지 않습니다. 이슈는 명세를 옮겨 적지 않고 번호로 가리킵니다.
 
----
+## 문서 목록
 
-## 읽는 순서
+| 문서 | 무엇 | 언제 읽나 | 언제 고치나 |
+|---|---|---|---|
+| [product/](product/) | 비전 · 컨셉 · 페르소나 · 가족 케어 기획 · 위치정보법 | 새 기능을 생각할 때 | 방향이 바뀔 때 |
+| [product/nfr.md](product/nfr.md) | 앱 전체에 공통인 비기능 요구사항 — 빠르기 · 보안 · 실패 대비 · 요청 한도 | 명세를 쓸 때, 부하를 잴 때 | 새 공통 요구가 생길 때 |
+| [writing-rules.md](writing-rules.md) | 명세 문장 규칙 — `MUST`·`SHOULD` 키워드와 쉬운 문장 | 명세를 쓸 때 | 규칙을 고칠 때 |
+| [specs/](specs/README.md) | 기능마다 한 파일 — 요구사항, 받아들임 기준, 연결된 테스트 | 그 기능을 만들거나 고칠 때 | 동작을 바꾸는 PR 에서 같이 |
+| [domain/](domain/) | 용어집 · ERD · 테이블 스키마 · 마이그레이션 | 새 말을 쓰거나 데이터를 바꿀 때 | 새 말이 생기거나 마이그레이션을 더할 때 |
+| [api/](api/README.md) | API 계약 `openapi.yaml` 과 사용법 | API 를 부르거나 바꿀 때 | 계약을 바꾸는 PR 에서 같이 |
+| [architecture/](architecture/) | 시스템 구성 · 서버와 앱의 구조 · 외부 데이터 · 도메인별 구현 청사진 | 코드를 어디에 둘지 정할 때 | 구조가 바뀔 때 |
+| [design/](design/) | 디자인 시스템 · 정보구조 · 사용자 흐름 · 화면 명세 · 디자인 레퍼런스 | 화면을 만들 때 | 화면이 바뀔 때 |
+| [adr/](adr/README.md) | 결정 기록 — 무엇을 왜 그렇게 정했나 | 예전 결정이 궁금하거나 뒤집고 싶을 때 | 되돌리기 비싼 결정을 할 때 (새 파일) |
+| [quality/](quality/) | 완료 기준 · 검사 도구 · 부하 테스트 재는 법 · 수동 점검표 | PR 을 올리기 전에, 부하를 잴 때 | 도구나 기준이 바뀔 때 |
+| [release/](release/) | 스토어 심사 답변 · 녹화 대본 · 출시 기록 | 스토어에 낼 때 | 낼 때마다 |
+| [setup.md](setup.md) | 개발 환경 세팅 | 처음 세팅할 때 | 도구가 바뀔 때 |
+| [diagrams/](diagrams/) | 저장소 README 의 그림(SVG) | — | 손으로 고치지 않습니다. `scripts/build_diagrams.py` 로 다시 만듭니다 |
+| [archive/](archive/README.md) | 보관함 — 더 고치지 않는 옛 문서 | 옛 맥락이 궁금할 때 | 고치지 않습니다 |
 
-`⓪ 제품 기획(00) → ① 설계·디자인(01) → ② 아키텍처(02) → ③ DB(03) → ④ API(04) → ⑤ 빌드(05) → ⑥ 테스트(06) → ⑦ 의사결정(99)`
+## 일하는 순서 (명세가 먼저)
 
----
+새 기능이나 동작을 바꾸는 일은 이 순서로 합니다.
 
-## 폴더별 문서 목록
+1. **용어 확인**: 쓸 말을 [용어집](domain/glossary.md)에서 찾습니다. 없으면 용어집에 먼저 적습니다.
+2. **명세 초안**: [틀](specs/_template.md)을 복사해서 `specs/<기능>.md` 를 씁니다. 문장은 [쓰기 규칙](writing-rules.md)을 따릅니다. 상태는 `초안` 입니다.
+3. **검토**: 열린 질문을 정하고 상태를 `확정` 으로 바꿉니다. 되돌리기 비싼 결정이 있으면 [결정 기록](adr/README.md)을 새 파일로 씁니다.
+4. **이슈**: 🎯 목표 아래에 작업 이슈를 냅니다. 이슈의 '명세' 칸에 이 일이 채우거나 확인하는 줄(`FR-n` · `NFR-…` · `AC-n`)을 적습니다.
+5. **구현과 테스트**: 받아들임 기준(AC)마다 테스트를 씁니다. AC 의 '테스트' 칸에 그 테스트 이름을 적습니다.
+6. **완료 기준**: [완료 기준](quality/tooling.md#완료-기준)을 모두 통과합니다.
+7. **마무리**: 명세 상태를 `구현됨` 으로 바꾸고 PR 을 합칩니다. 작업 이슈는 그 PR 이 닫습니다.
 
-### 00-product — 제품 기획
-| 문서 | 설명 |
-|:---|:---|
-| [컨셉](00-product/concept.md) · [비전](00-product/vision.md) | 무엇을 만드는가 · 어디로 가는가 |
-| [페르소나](00-product/personas.md) · [시장·경쟁](00-product/market-competition.md) | 누구를 위한 것인가 |
-| [수익화](00-product/monetization.md) | 언제 무엇으로 |
-| [가족 케어](00-product/feature-family-care.md) | 기능 기획 하나 |
-| [위치정보법](00-product/legal-lbs-compliance.md) | 좌표가 기기를 떠나는 선 |
+작은 버그 수정은 1~3 을 건너뛰어도 됩니다. 다만 동작이 바뀌면 그 기능의 명세를 같은 PR 에서 고칩니다. 명세가 아직 없는 기능의 버그는 이슈에 기대 동작을 적어 두고, 그 기능의 명세를 처음 쓸 때 옮깁니다.
 
-> 기획 문서도 저장소에 둡니다 — [ADR-0014](99-decisions/decision-log.md#adr-0014--제품-기획-문서도-저장소에-넣는다) 가 "기획은 저장소 밖" 을 뒤집었습니다.
+## 관리 방식 — 문서, 명세, 이슈, 프로젝트
 
-### 01-design — 설계·디자인
-| 문서 | 설명 |
-|:---|:---|
-| [정보구조(IA)](01-design/information-architecture.md) | 다섯 탭 + 화면 트리 (mermaid) |
-| [사용자 플로우](01-design/user-flows.md) | 산책·장소·커뮤니티·온보딩 플로우 (mermaid) |
-| [기능 명세](01-design/feature-spec.md) | MVP + 확장 기능 상세 |
-| [디자인 시스템](01-design/design-system.md) | 흰 바탕 · 외곽선 카드 · 코랄레드 하나 · 토큰 |
-| [화면 명세](01-design/screen-spec.md) | 화면별 구성·상호작용·데이터 |
+넷이 맡는 일이 다르고, 서로를 번호로 가리킵니다.
 
-### 02-architecture — 아키텍처
-| 문서 | 설명 |
-|:---|:---|
-| [시스템 개요](02-architecture/system-overview.md) | 앱·백엔드·DB·공공데이터 구성도 (mermaid) |
-| [기술 스택](02-architecture/tech-stack.md) | 버전·패키지·툴체인 표 |
-| [프론트엔드 구조](02-architecture/frontend-structure.md) | lib/v2 · 상태관리 · 라우팅 |
-| [백엔드 구조](02-architecture/backend-structure.md) | Spring 패키지 · 레이어 |
-| [외부 데이터 연동](02-architecture/external-data.md) | KTO · LOCALDATA · 두루누비 · 좌표변환 |
+| | 담는 것 | 담지 않는 것 | 어디 |
+|---|---|---|---|
+| **명세** | 무엇을 해야 하나(`FR`), 얼마나 잘(`NFR`), 다 됐는지 확인하는 장면(`AC`)과 그 테스트 | 언제 · 누가 | [`specs/`](specs/README.md) · [`product/nfr.md`](product/nfr.md) |
+| **결정 기록** | 왜 그렇게 정했나, 무엇을 버렸나 | 할 일 | [`adr/`](adr/README.md) |
+| **🎯 목표 이슈** | 이루려는 것 한두 줄 · 단계표(단계 → 작업 이슈 → 채울 명세 줄 → 누가) · 닫히는 조건 | 설명과 기준 숫자 — 명세에 둡니다 | 깃헙 |
+| **작업 · 버그 이슈** | 왜 · 어디 · 체크리스트 · 완료 조건 · **채우거나 확인할 명세 줄** | 요구사항 원문 — 명세를 가리킵니다 | 깃헙 |
+| **PR** | 바꾼 것 · 확인한 것(돌린 테스트와 개수) · 바꾼 명세 상태 | — | 깃헙 |
+| **프로젝트** | 이슈를 보는 창 — 진행 상태 · 할 일 순서 · 다음 걸음을 누가 하나 | 내용 — 이슈에 둡니다 | [프로젝트 #2](https://github.com/users/sanghyunbang/projects/2) |
 
-### 03-database — 데이터베이스
-| 문서 | 설명 |
-|:---|:---|
-| [ERD](03-database/erd.md) | 개체-관계도 (mermaid erDiagram) |
-| [스키마](03-database/schema.md) | 테이블별 DDL · 인덱스 · 제약 |
-| [마이그레이션](03-database/migration.md) | 스키마 관리 · 공공데이터 동기화 배치 |
+한 가지 일이 흘러가는 모양을 채팅 부하 테스트로 보면 이렇습니다.
 
-### 04-api — API
-| 문서 | 설명 |
-|:---|:---|
-| [API 명세](04-api/api-spec.md) | 인증·프로필·장소·산책·커뮤니티·가족·채팅·일정·크루·푸시·미디어 엔드포인트 |
+1. **명세가 기준을 정합니다.** [`product/nfr.md`](product/nfr.md) 의 `NFR-PERF-1`(채팅 p95 500ms) · `NFR-PERF-3`(전달 지연)이 "무엇을 지켜야 하나" 입니다. 재는 방법은 [`quality/load-testing.md`](quality/load-testing.md) 에 있습니다.
+2. **🎯 목표가 순서를 정합니다.** [#816](https://github.com/sanghyunbang/pawloop/issues/816) 의 본문은 단계표 하나입니다 — 단계마다 작업 이슈와 그 이슈가 채울 명세 줄이 적혀 있습니다.
+3. **작업 이슈가 할 일을 담습니다.** [#890](https://github.com/sanghyunbang/pawloop/issues/890) 의 '명세' 칸은 "`NFR-PERF-3` 을 처음 잰다" 입니다.
+4. **PR 이 명세를 채웁니다.** 스크립트와 결과를 올리고, `nfr.md` 의 '확인' 칸에 그 스크립트를 적습니다.
+5. **목표가 닫힙니다.** 단계표의 명세 줄이 모두 '확인됨' 이 되면 #816 을 닫습니다.
 
-### 05-build — 빌드·운영
-| 문서 | 설명 |
-|:---|:---|
-| [MVP 범위](05-build/mvp-scope.md) | In/Out-of-scope · 완료 정의 |
-| [로드맵](05-build/roadmap.md) | 마일스톤(위치→로그인→실데이터→확장로그→출시) |
-| [구현 현황](05-build/implementation-status.md) | 화면·기능별 상태(서버/기기/더미/미구현) |
-| [개발 환경 세팅](05-build/setup.md) | Flutter · `--dart-define` · 에뮬 · 빌드 명령 |
+### 이슈
 
-### 06-testing — 테스트
-| 문서 | 설명 |
-|:---|:---|
-| [테스트 체크리스트](06-testing/test-checklist.md) | 화면별 수동 검증 + 자동화 계획 |
+- 규칙은 [project-system](https://github.com/sanghyunbang/project-system)을 따르고, 이 저장소의 값(도메인 라벨 등)은 [규약 #4](https://github.com/sanghyunbang/pawloop/issues/4)에 있습니다.
+- 모든 작업은 어느 🎯 목표의 하위 이슈입니다. 맞는 목표가 없으면 목표부터 만듭니다.
+- 라벨은 셋입니다 — `area/` 하나 · `type/` 하나 · `prio/` 하나. 목표는 `meta/epic` 을 붙입니다.
+- 명세를 가리킬 때는 파일 이름과 번호를 함께 씁니다: `chat-polling FR-11`, `nfr NFR-PERF-1`.
+- 버그는 어기는 명세 줄을 적습니다. 명세에는 그 줄 옆에 "지금 어김: #이슈" 를 적습니다.
 
-### 99-decisions — 의사결정 기록
-| 문서 | 설명 |
-|:---|:---|
-| [결정 기록(ADR)](99-decisions/decision-log.md) | 피벗·Pawloop·RDB중심·KTO·Flutter 업그레이드 등 |
+### 프로젝트의 탭
 
----
+| 탭 | 보이는 것 |
+|---|---|
+| 🎯 목표 | 열린 목표 한 줄씩. 펼치면 하위 작업 |
+| 🗂 진행 보드 | 목표와 참조 문서를 뺀 작업 전부, 상태(할 일 · 진행 중 · 확인 대기 · 완료)별 |
+| 🐞 버그 | 열린 버그만 |
+| 📚 참조 문서 | 닫지 않는 안내 이슈 |
+| 🧭 할 일 순서 | 열린 일을 '순서' 칸 차례로. '누가' 칸은 다음 걸음을 누가 하는지 — 내 코드(직접 짬) · 내 손(콘솔·계정 같은 손일) · Claude |
 
-## 참고
+도메인별 진척은 🗂 진행 보드에서 라벨로 잘라(Slice by Labels) 봅니다. 문서에 진척을 손으로 적지 않습니다.
 
-- 문서 언어: **한국어** / 앱 이름 표기: 항상 **Pawloop(포루프)**
-- 소스 기준 경로: 프론트 [`app/lib/v2`](../app/lib/v2), 도메인 [`app/lib/v2/domain/pet.dart`](../app/lib/v2/domain/pet.dart), KTO 연동 [`app/lib/v2/data/pet_places_repository.dart`](../app/lib/v2/data/pet_places_repository.dart)
+## 문서 상태
+
+명세와 결정 기록은 맨 위에 상태를 적습니다.
+
+| 상태 | 뜻 |
+|---|---|
+| 초안 | 아직 정하는 중입니다. 열린 질문이 있습니다. |
+| 확정 | 정했습니다. 이대로 만듭니다. |
+| 구현됨 | 코드와 테스트가 명세대로입니다. |
+| 폐기 | 더 쓰지 않습니다. 지우지 않고 이유를 남깁니다. |
+
+## 문서를 지키는 테스트
+
+문서가 코드와 갈리지 않게 지키는 테스트가 있습니다 — `backend/src/test/java/com/heattrip/heat_trip_backend/docs/`(구조 · 스키마 · 결정 기록 · 개인 경로)와 `contract/`(계약). 문서를 옮기거나 이름을 바꾸면 그 테스트의 경로와 `backend/build.gradle` 의 테스트 입력도 같은 PR 에서 고칩니다. 보관함의 문서는 구조 검사 대상이 아니지만, 개인 경로 검사는 보관함도 봅니다.

@@ -61,7 +61,7 @@ public class UserService implements ViewerNeighborhood, UserSessions {
     /**
      * 이메일/비밀번호 가입.
      *
-     * <p>저장한 사용자를 <b>돌려준다</b>. 계약(docs/04-api/openapi.yaml)의
+     * <p>저장한 사용자를 <b>돌려준다</b>. 계약(docs/api/openapi.yaml)의
      * {@code POST /auth/signup} 이 201 + {@code User} 를 선언하므로 컨트롤러가 응답 본문을
      * 만들려면 저장된 행이 필요하다. 예전에는 {@code void} 였고 응답은 평문
      * {@code "회원가입 성공"} 이었다 — 계약에 없는 모양이었다. (이슈 #10)
@@ -284,7 +284,7 @@ public class UserService implements ViewerNeighborhood, UserSessions {
      * 사용자 로그아웃 — <b>전 기기</b>. 그 사용자의 살아 있는 refresh 토큰을 전부 폐기한다.
      *
      * <p>기기 하나만 끊지 않는 이유는 계약이 그렇게 선언했기 때문이다
-     * (docs/04-api/openapi.yaml 의 {@code POST /auth/logout}: "특정 기기 하나만 끊는 요청 본문은
+     * (docs/api/openapi.yaml 의 {@code POST /auth/logout}: "특정 기기 하나만 끊는 요청 본문은
      * 정의하지 않습니다"). 이슈 본문의 "전달받은 RT 를 폐기" 는 그 계약보다 앞서 쓰인 초안이고,
      * 따르면 계약에 없는 요청 본문을 추가하게 된다(그건 #10 의 영역이다). 정책 #4 는 계약이
      * 코드보다 우선이라고 정했다.

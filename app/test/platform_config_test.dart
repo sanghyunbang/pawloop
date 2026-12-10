@@ -109,7 +109,7 @@ void main() {
     // 위조가 된다 — decision-log 의 그 줄들에는 "실행됨" 표시를 덧붙여 뒀다.
     test('저장소 문서에도 옛 식별자가 남아 있지 않다 — 역사 기록 둘만 예외', () {
       const history = {
-        '../docs/99-decisions/decision-log.md',
+        '../docs/adr/decision-log.md',
         'docs/legacy/07-implementation-plan.md',
       };
 

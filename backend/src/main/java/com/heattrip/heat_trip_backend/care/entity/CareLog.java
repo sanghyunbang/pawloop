@@ -33,7 +33,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 케어 한 건 — 누가 · 언제 · 무엇을 했는가. 이슈 #76, 문서는 {@code docs/03-database/schema.md §17}.
+ * 케어 한 건 — 누가 · 언제 · 무엇을 했는가. 이슈 #76, 문서는 {@code docs/domain/schema.md §17}.
  *
  * <h2>이 표가 막으려는 사고는 둘이다</h2>
  * <p><b>이중 급여</b>(엄마가 밥을 줬는데 아빠가 또 준다)와 <b>산책 누락</b>(서로 상대가 다녀왔겠거니

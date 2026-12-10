@@ -32,7 +32,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 
 /**
- * 커뮤니티 글 한 편 — 이슈 #169, 문서는 {@code docs/03-database/schema.md §7}.
+ * 커뮤니티 글 한 편 — 이슈 #169, 문서는 {@code docs/domain/schema.md §7}.
  *
  * <h2>여기는 엔티티까지다</h2>
  * <p>리포지토리·서비스·컨트롤러는 <b>#170</b> 이다. 그런데 엔티티는 표와 <b>같은 PR 에

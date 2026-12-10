@@ -67,7 +67,7 @@ class ApiSpecStatusMarkersTest {
     @BeforeAll
     static void read() {
         declared = declaredOperations();
-        Map<String, Map<String, String>> sections = sectionsOf(readRepositoryFile("../docs/04-api/api-spec.md"));
+        Map<String, Map<String, String>> sections = sectionsOf(readRepositoryFile("../docs/api/api-spec.md"));
         claimed = sections.get("✅");
         disclaimed = sections.get("⬜");
     }
@@ -142,7 +142,7 @@ class ApiSpecStatusMarkersTest {
     @SuppressWarnings("unchecked")
     private static Map<String, Boolean> declaredOperations() {
         Map<String, Object> spec = (Map<String, Object>) new Yaml()
-                .load(readRepositoryFile("../docs/04-api/openapi.yaml"));
+                .load(readRepositoryFile("../docs/api/openapi.yaml"));
         Map<String, Object> paths = (Map<String, Object>) spec.get("paths");
 
         Map<String, Boolean> found = new LinkedHashMap<>();

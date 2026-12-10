@@ -43,7 +43,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>네트워크를 타지 않는다. 저장소 안의 파일만 읽는다.
  *
  * <h2>여기서 읽는 파일은 {@code build.gradle} 에 입력으로 선언돼 있다</h2>
- * <p><b>{@code app/lib/v2/screens} 와 {@code docs/01-design} 이 그것이다.</b> #177 에서
+ * <p><b>{@code app/lib/v2/screens} 와 {@code docs/design} 이 그것이다.</b> #177 에서
  * 이 선언이 없었고, {@code main_shell.dart} 의 탭 라벨을 '통계' 로 되돌려 놓고 돌렸는데
  * {@code test} 가 {@code UP-TO-DATE} 로 건너뛰어 <b>깨 놓고도 초록불</b>이 났다. 두 번
  * 속은 뒤에야 알았다 — {@code cleanTest} 도 안 통한다(결과가 캐시에서 복원된다).
@@ -67,13 +67,13 @@ class StructureDocDriftTest {
     private static final Map<String, String> MERMAID_NODE_CLOSERS = Map.of(
             "[[", "]]", "([", "])", "((", "))", "[", "]", "(", ")", "{", "}");
 
-    /** 흐름도를 그리는 문서. {@code build.gradle} 이 입력으로 선언한 {@code docs/01-design} 안이다. */
+    /** 흐름도를 그리는 문서. {@code build.gradle} 이 입력으로 선언한 {@code docs/design} 안이다. */
     private static final List<String> FLOWCHART_DOCS = List.of(
-            "01-design/user-flows.md",
-            "01-design/information-architecture.md");
+            "design/user-flows.md",
+            "design/information-architecture.md");
 
     /** 탭 표를 <b>표 모양까지</b> 지키는 문서. 여기 한 곳만 조인다. */
-    private static final String TAB_TABLE_DOC = "01-design/information-architecture.md";
+    private static final String TAB_TABLE_DOC = "design/information-architecture.md";
 
     /** {@code | 탭 3 | 채팅 | ...} 행. {@code FAB(가운데)} · {@code 글로벌} 행은 안 걸린다. */
     private static final Pattern TAB_TABLE_ROW =
@@ -88,12 +88,11 @@ class StructureDocDriftTest {
 
     /** 탭을 <b>나열</b>하는 문서들. 라벨이 나오는지만 본다. */
     private static final List<String> TAB_LISTING_DOCS = List.of(
-            "01-design/information-architecture.md",
-            "01-design/feature-spec.md",
-            "01-design/screen-spec.md",
-            "01-design/user-flows.md",
-            "02-architecture/system-overview.md",
-            "05-build/implementation-status.md");
+            "design/information-architecture.md",
+            "design/feature-spec.md",
+            "design/screen-spec.md",
+            "design/user-flows.md",
+            "architecture/system-overview.md");
 
     /**
      * 시뮬 이동을 <b>현재 동작</b>이라고 말하는 표현들.
@@ -110,7 +109,7 @@ class StructureDocDriftTest {
      *
      * <p>이 예외가 없으면 "위치 판정 전에는 시뮬 경로를 그리지 않는다" 가 걸린다 — 실제로
      * 걸렸다. 그 문장은 고쳐야 할 거짓이 아니라 <b>왜 판정 전에 지도를 안 만드는지</b>를
-     * 설명하는 문장이다. {@code DocDriftTest.DECISION_NOTE} 와 같은 장치다.
+     * 설명하는 문장이다. 예전 {@code DocDriftTest.DECISION_NOTE} 와 같은 장치였다(#891 에서 그 검사는 보관함과 함께 뺐다).
      *
      * <p><b>이슈 번호는 여기 넣지 않는다.</b> 처음엔 {@code "#160"} 이 있었는데, 빨간불을
      * 보려고 vision.md 에 "시뮬 폴백" 을 되살렸더니 <b>통과했다</b> — 그 줄이 #160 을
@@ -120,22 +119,20 @@ class StructureDocDriftTest {
     private static final List<String> NEGATED_OR_HISTORICAL =
             List.of("않는다", "않았다", "없앴", "지웠", "더는", "예전", "그때는");
 
-    /** 현재 동작을 서술하는 문서들. 역사를 적는 로드맵은 여기 없다. */
+    /** 현재 동작을 서술하는 문서들. 보관함(docs/archive)의 문서는 여기 없다 — 더 고치지 않는다. */
     private static final List<String> CURRENT_BEHAVIOUR_DOCS = List.of(
-            "00-product/vision.md",
-            "01-design/feature-spec.md",
-            "01-design/information-architecture.md",
-            "01-design/user-flows.md",
-            "02-architecture/system-overview.md",
-            "04-api/api-spec.md",
-            "05-build/implementation-status.md",
-            "05-build/mvp-scope.md",
-            "06-testing/test-checklist.md");
+            "product/vision.md",
+            "design/feature-spec.md",
+            "design/information-architecture.md",
+            "design/user-flows.md",
+            "architecture/system-overview.md",
+            "api/api-spec.md",
+            "quality/test-checklist.md");
 
     @Test
     @DisplayName("backend-structure.md 가 실제 패키지를 하나도 빠뜨리지 않는다")
     void backendStructure_namesEveryPackage() {
-        String doc = RepositoryDocs.requireDoc("02-architecture/backend-structure.md");
+        String doc = RepositoryDocs.requireDoc("architecture/backend-structure.md");
         List<String> missing = new ArrayList<>();
 
         for (String pkg : subdirectoriesOf(TestProjectPaths.backendDir().resolve(BASE_PACKAGE))) {
@@ -173,9 +170,9 @@ class StructureDocDriftTest {
                 .isNotEmpty();
 
         for (String docPath : List.of(
-                "02-architecture/frontend-structure.md",
-                "01-design/screen-spec.md",
-                "01-design/user-flows.md")) {
+                "architecture/frontend-structure.md",
+                "design/screen-spec.md",
+                "design/user-flows.md")) {
             String doc = RepositoryDocs.requireDoc(docPath);
             List<String> missing = screens.stream().filter(name -> !doc.contains(name)).toList();
 
@@ -258,8 +255,8 @@ class StructureDocDriftTest {
         record Pair(String doc, String controller) {
         }
         List<Pair> pairs = List.of(
-                new Pair("02-architecture/backend/walks.md", BASE_PACKAGE + "/walk/controller/WalkController.java"),
-                new Pair("02-architecture/backend/dogs.md", BASE_PACKAGE + "/dog/controller/DogController.java"));
+                new Pair("architecture/backend/walks.md", BASE_PACKAGE + "/walk/controller/WalkController.java"),
+                new Pair("architecture/backend/dogs.md", BASE_PACKAGE + "/dog/controller/DogController.java"));
 
         List<String> missing = new ArrayList<>();
         for (Pair pair : pairs) {

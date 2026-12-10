@@ -750,7 +750,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
   // **서버가 아는 것은 메모 한 장**이다(`walk_note`, 그룹당 한 장). 줄 단위 목록으로
   // 그리는 것은 이 화면의 표현이고, 추가·삭제는 편집된 전체 본문을 PUT 한다.
   //
-  // 목록을 1:N 표로 두지 않은 이유는 `docs/03-database/schema.md §16` 에 있다 — 전량
+  // 목록을 1:N 표로 두지 않은 이유는 `docs/domain/schema.md §16` 에 있다 — 전량
   // 교체로 다루면 PUT 때마다 행이 새로 생겨 "누가 고쳤는지" 가 아무것도 가리키지 않는다.
   Widget _walkNotesCard() {
     final lines = _note.lines;

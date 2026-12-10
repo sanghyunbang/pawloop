@@ -95,7 +95,7 @@ class DateTimeFieldsAreInstantTest {
 
     @BeforeAll
     static void readContract() {
-        contractFields = dateTimeFieldsOf(readRepositoryFile("../docs/04-api/openapi.yaml"));
+        contractFields = dateTimeFieldsOf(readRepositoryFile("../docs/api/openapi.yaml"));
     }
 
     @Test

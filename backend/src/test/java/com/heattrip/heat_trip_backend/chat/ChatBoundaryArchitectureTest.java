@@ -66,7 +66,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * chat 으로 간다. 허용한 방향이지만 <b>무엇을 부를 수 있는가</b>는 정해야 한다.
  * 정하지 않으면 다음 사람이 {@code ChatRoomMemberRepository} 를 직접 주입받고,
  * 그 순간 chat 의 저장 구조가 남의 모듈의 컴파일 의존이 된다
- * ({@code backend/docs/architecture/ModularMonolithMigrationPlan.md} 가 글로만 정해 뒀던 규칙이
+ * ({@code docs/archive/backend-docs/architecture/ModularMonolithMigrationPlan.md} 가 글로만 정해 뒀던 규칙이
  * 이것이고, 📌 #86 원칙 6 이 "강제 장치가 0건" 이라고 적은 자리다).
  *
  * <h2>세 번 뚫렸던 자리</h2>

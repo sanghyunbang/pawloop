@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ADR 로그({@code docs/99-decisions/decision-log.md})의 <b>인덱스와 본문이 서로 맞는지</b>
+ * ADR 로그({@code docs/adr/decision-log.md})의 <b>인덱스와 본문이 서로 맞는지</b>
  * 잠근다 — 이슈 #15.
  *
  * <h2>무엇을 지키고 무엇을 못 지키는가</h2>
@@ -48,7 +48,7 @@ class DecisionLogTest {
     @BeforeAll
     static void loadDecisionLog() {
         // 파일이 없으면 여기서 던진다. skip 이 아니다 (완료 조건 10).
-        log = RepositoryDocs.requireDoc("99-decisions/decision-log.md");
+        log = RepositoryDocs.requireDoc("adr/decision-log.md");
     }
 
     // ─────────────────────────── A. 인덱스 ↔ 본문 정합 ───────────────────────────

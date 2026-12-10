@@ -56,7 +56,7 @@ application-private.properties
 # `NeighborhoodCatalog` 가 던지고 **스프링 컨텍스트가 통째로 죽는다.**
 #
 # 넷 다 공개데이터의 가공본이고 비밀이 아니다 — 파일 안에 `source` 표시가 들어 있다.
-# 만드는 법은 `backend/tools/build_*.py` 와 docs/02-architecture/external-data.md 에 있다.
+# 만드는 법은 `backend/tools/build_*.py` 와 docs/architecture/external-data.md 에 있다.
 !src/main/resources/data/sigungu.json
 !src/main/resources/data/local_trails.json
 !src/main/resources/data/playgrounds.json

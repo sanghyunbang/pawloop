@@ -80,7 +80,7 @@ class InviteCodeGeneratorTest {
     @DisplayName("계약이 적은 알파벳이 실제 알파벳과 글자 그대로 같다 — 앱은 이 문장을 보고 검증기를 만든다")
     void theContractSpellsOutTheSameAlphabet() throws IOException {
         String contract = Files.readString(
-                TestProjectPaths.requireFile("../docs/04-api/openapi.yaml"), StandardCharsets.UTF_8);
+                TestProjectPaths.requireFile("../docs/api/openapi.yaml"), StandardCharsets.UTF_8);
 
         assertThat(contract)
                 .as("""

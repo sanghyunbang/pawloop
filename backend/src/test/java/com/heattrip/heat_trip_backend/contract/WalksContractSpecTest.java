@@ -38,7 +38,7 @@ class WalksContractSpecTest {
     @BeforeAll
     static void loadContract() throws IOException {
         spec = (Map<String, Object>) new Yaml().load(Files.readString(
-                TestProjectPaths.requireFile("../docs/04-api/openapi.yaml"), StandardCharsets.UTF_8));
+                TestProjectPaths.requireFile("../docs/api/openapi.yaml"), StandardCharsets.UTF_8));
     }
 
     @Test

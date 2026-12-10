@@ -20,7 +20,7 @@ import org.yaml.snakeyaml.Yaml;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 계약({@code docs/04-api/openapi.yaml})의 인증 스키마가 <b>실제 코드</b>와 같은 것을
+ * 계약({@code docs/api/openapi.yaml})의 인증 스키마가 <b>실제 코드</b>와 같은 것을
  * 말하는지 대조한다 — 이슈 #15.
  *
  * <h2>{@code AuthContractSpecTest} 와 무엇이 다른가</h2>
@@ -45,7 +45,7 @@ class OpenApiAuthContractTest {
     @BeforeAll
     static void loadContract() {
         // 파일이 없으면 여기서 던진다. skip 이 아니다 (완료 조건 10).
-        raw = RepositoryDocs.requireDoc("04-api/openapi.yaml");
+        raw = RepositoryDocs.requireDoc("api/openapi.yaml");
         spec = (Map<String, Object>) new Yaml().load(raw);
     }
 
@@ -81,7 +81,7 @@ class OpenApiAuthContractTest {
     @Test
     @DisplayName("코드의 공급자 화이트리스트가 계약의 Provider enum 과 같은 집합이다")
     void supportedProviders_matchTheContractEnum() {
-        // docs/02-architecture/backend/auth.md 가 이 불변식을 글로 적어 두었다. 글은 지켜지지 않는다.
+        // docs/architecture/backend/auth.md 가 이 불변식을 글로 적어 두었다. 글은 지켜지지 않는다.
         // 여기서만 넓히면 계약에 없는 값이 302 로 통과하고, 여기서만 좁히면 계약이 거짓을 광고한다.
         assertThat(supportedProvidersFromCode())
                 .as("계약 enum 과 OAuthLoginController.SUPPORTED_PROVIDERS 가 갈라졌다")

@@ -12,7 +12,7 @@
 --
 -- 그래서 '앱이 뜬 뒤 사람이 실행하는 SQL' 은 전부 mysql/post-start 에 번호 순으로 모여 있고,
 -- 실행 커맨드는 backend/mysql/README.md 에 있다. 이 파일도 같은 자리·같은 방식이다.
--- (문서 디렉터리 backend/docs/database 에는 실행 대상이 아닌 설명만 둔다.)
+-- (문서 디렉터리 docs/archive/backend-docs/database 에는 실행 대상이 아닌 설명만 둔다.)
 --
 --   1. 백엔드 앱을 띄워 users 테이블이 만들어지게 한다 (dev) / 기존 운영 DB 를 그대로 쓴다 (prod)
 --   2. 이 스크립트를 실행한다
@@ -182,7 +182,7 @@ DEALLOCATE PREPARE stmt;
 
 
 -- ── A. 컬럼 추가 (멱등) ─────────────────────────────────────────────────────
--- provider  : 계정 출처. 계약(docs/04-api/openapi.yaml)의 User.provider enum 과 같은 문자열.
+-- provider  : 계정 출처. 계약(docs/api/openapi.yaml)의 User.provider enum 과 같은 문자열.
 -- social_id : 소셜 공급자가 발급한 고유 ID. 이메일 가입자는 NULL.
 --             191 = utf8mb4 기준 InnoDB 단일 컬럼 인덱스 상한(767바이트)에 맞춘 관례값.
 -- role      : 권한. 예전에는 토큰 발급 때마다 코드에서 'ROLE_USER' 를 하드코딩했다.
