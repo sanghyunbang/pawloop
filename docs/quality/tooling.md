@@ -2,7 +2,7 @@
 
 상태: 확정 (2026-12-10)
 
-어떤 검사 도구를 쓰는지, CI 가 무엇을 돌리는지, 한 작업이 언제 끝난 건지 적습니다.
+어떤 검사 도구를 쓰는지, CI 가 무엇을 돌리는지, 한 작업이 언제 끝난 건지 적습니다. 무엇을 어떤 테스트로 확인하는지는 [테스트 정책](testing.md)에 있습니다.
 
 ## 도구
 
@@ -16,7 +16,7 @@
 | 마이그레이션 확인 | 배포 전에 돌려야 할 마이그레이션이 남았는지 | `bash scripts/check-migrations.sh` | — |
 | 외부 키 확인 | 외부 API 키가 실제로 응답하는지 불러 봅니다 | `bash scripts/check-external-keys.sh` | — |
 | 그림 생성기 | README 그림(밝은 판 · 어두운 판)을 한 소스에서 만듭니다 | `python3 scripts/build_diagrams.py` (확인만: `--check`) | 드리프트 검사 안에서 |
-| k6 | 부하 테스트 — [재는 법](load-testing.md) | `k6 run backend/k6/<시나리오>.js` (시나리오는 #870 에서 만듭니다) | — |
+| k6 | 부하 테스트 — [재는 법](load-testing.md) | `k6 run backend/k6/<시나리오>.js` (시나리오는 [#870](https://github.com/sanghyunbang/pawloop/issues/870) 에서 만듭니다) | — |
 
 ## CI
 
