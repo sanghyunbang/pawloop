@@ -55,16 +55,16 @@ vs.  user/  care/  group/  bookmark/  →  controller/ service/ repository/ enti
 
 ## 시작 전 — 읽습니다
 
-- [ ] **[#4](https://github.com/sanghyunbang/pawloop/issues/4)** 프로젝트 규약 — 우선순위 · 라벨 · 용어
-- [ ] **[테스트 정책](testing.md)** 테스트 정책 — 어디까지 테스트하는가
-- [ ] **[아키텍처 원칙](../architecture/principles.md)** 아키텍처 원칙 — 다중 인스턴스 · 외부 호출 · 경계 · 동시성
-- [ ] **[패키지 구조 규약](../architecture/package-conventions.md) 패키지 구조 규약** — 어느 계층에 무엇을 두는가
-- [ ] **[Spring Modulith 개념](../architecture/modulith-concepts.md) Spring Modulith 개념** — `@ApplicationModule` · `@NamedInterface` 가 무엇인가. **모듈 경계를 건드리는 작업이면 반드시**
+- [ ] **[문서 지도](../README.md)** — 일하는 순서와 문서의 자리. 그 기능의 [명세](../specs/README.md)도 함께. 이 저장소의 라벨 · 칸 값은 [#4](https://github.com/sanghyunbang/pawloop/issues/4)
+- [ ] **[테스트 정책](testing.md)** — 어디까지 테스트하는가
+- [ ] **[아키텍처 원칙](../architecture/principles.md)** — 다중 인스턴스 · 외부 호출 · 경계 · 동시성
+- [ ] **[패키지 구조 규약](../architecture/package-conventions.md)** — 어느 계층에 무엇을 두는가
+- [ ] **[Spring Modulith 개념](../architecture/modulith-concepts.md)** — `@ApplicationModule` · `@NamedInterface` 가 무엇인가. **모듈 경계를 건드리는 작업이면 반드시**
 - [ ] **[Spring Modulith 적용 분석](../architecture/modulith-adoption.md) Modulith 우리 저장소 적용** — 실측 · 모듈 분류 · 단계별 계획
-- [ ] **[#99](https://github.com/sanghyunbang/pawloop/issues/99) ADR-0012** — 구조 검사만 들이고 이벤트는 안 들인다는 결정
+- [ ] **[ADR-0012](../adr/decision-log.md#adr-0012--모듈-경계는-spring-modulith-의-구조-검사만-들인다)** — 구조 검사만 들이고 이벤트는 안 들인다는 결정
 - [ ] `docs/architecture/backend-implementation-guide.md` — 하위 패키지 5종 규약이 여기 있습니다
 - [ ] `docs/architecture/backend-structure.md` — 패키지별 현재 구조. **아무 테스트도 이 문서를 안 잠급니다.** 코드와 갈렸을 수 있으니 코드를 정답으로 두고 읽습니다
-- [ ] 해당 영역 **ADR** (채팅이면 [#72](https://github.com/sanghyunbang/pawloop/issues/72))
+- [ ] 해당 영역 **ADR** (채팅이면 [ADR-0011](../adr/decision-log.md#adr-0011--채팅은-가족-그룹-종속이-아니라-범용-다중-방이다))
 - [ ] `find <손댈 경로> -type f | sort` — **손대기 전 트리를 먼저 봅니다.** 끝에 대조할 기준이 여기서 생깁니다.
 
 ## 마무리 — 대조합니다
@@ -118,4 +118,4 @@ vs.  user/  care/  group/  bookmark/  →  controller/ service/ repository/ enti
 
 ---
 
-관련: [#4](https://github.com/sanghyunbang/pawloop/issues/4) · [#20](https://github.com/sanghyunbang/pawloop/issues/20) · [테스트 정책](testing.md) · [얕게 검증한 항목](shallow-verification.md) · [아키텍처 원칙](../architecture/principles.md) · [#72](https://github.com/sanghyunbang/pawloop/issues/72) · **[도달성 표](../architecture/app-backend-reachability.md)** 도달성 · **[패키지 구조 규약](../architecture/package-conventions.md)** 패키지 규약 · **[Spring Modulith 개념](../architecture/modulith-concepts.md)**·**[Spring Modulith 적용 분석](../architecture/modulith-adoption.md)**·**[#99](https://github.com/sanghyunbang/pawloop/issues/99)** Modulith
+관련: [#4](https://github.com/sanghyunbang/pawloop/issues/4) · [#20](https://github.com/sanghyunbang/pawloop/issues/20) · [테스트 정책](testing.md) · [얕게 검증한 항목](shallow-verification.md) · [아키텍처 원칙](../architecture/principles.md) · [ADR-0011](../adr/decision-log.md#adr-0011--채팅은-가족-그룹-종속이-아니라-범용-다중-방이다) · **[도달성 표](../architecture/app-backend-reachability.md)** 도달성 · **[패키지 구조 규약](../architecture/package-conventions.md)** 패키지 규약 · **[Spring Modulith 개념](../architecture/modulith-concepts.md)**·**[Spring Modulith 적용 분석](../architecture/modulith-adoption.md)**·**[ADR-0012](../adr/decision-log.md#adr-0012--모듈-경계는-spring-modulith-의-구조-검사만-들인다)** Modulith

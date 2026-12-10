@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 📌 프로젝트 규약 (우선순위 · 라벨 · 이슈 관리 · 용어집)
+  - name: 📌 규약 — 이 저장소의 라벨 · 프로젝트 · 칸 값
     url: https://github.com/sanghyunbang/pawloop/issues/4
-    about: 이슈를 만들기 전에 읽어주세요. P0/P1/P2 판정 기준, 라벨 사전, 완료 조건 쓰는 법이 있습니다.
+    about: 이슈를 만들기 전에 읽어 주세요. 도메인 라벨 표와 프로젝트 칸(순서 · 누가)의 뜻이 있습니다. 공통 규칙은 project-system 에 있습니다.
   - name: 📚 문서 지도 (명세 · 결정 기록 · 완료 기준)
     url: https://github.com/sanghyunbang/pawloop/blob/main/docs/README.md
     about: 무엇을 만들고 얼마나 잘 해야 하는지는 저장소의 명세에 있습니다. 이슈는 그 줄을 가리킵니다.
