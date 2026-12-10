@@ -12,15 +12,15 @@
 
 | 번호 | 요구사항 | 확인 |
 |---|---|---|
-| NFR-PERF-1 | `[MUST]` 채팅 요청(`/api/chat/**`)의 p95 응답 시간은 500ms 안이다. | 없음 → 할 일 (k6 `thresholds`, #870 · #871) |
-| NFR-PERF-2 | `[MUST]` 같은 부하에서 채팅 요청의 오류율은 1% 미만이다. | 없음 → 할 일 (k6 `thresholds`, #870) |
-| NFR-PERF-3 | `[SHOULD]` 상대가 보낸 메시지가 방 화면의 앱에 닿기까지의 전달 지연은 p95 로 (숫자 미정) 안이다. 숫자는 부하 없이 잰 값을 보고 정한다. | 없음 → 할 일 (#890 에서 처음 잰다) |
+| NFR-PERF-1 | `[MUST]` 채팅 요청(`/api/chat/**`)의 p95 응답 시간은 500ms 안이다. | 없음 → 할 일 (k6 `thresholds`, [#870](https://github.com/sanghyunbang/pawloop/issues/870) · [#871](https://github.com/sanghyunbang/pawloop/issues/871)) |
+| NFR-PERF-2 | `[MUST]` 같은 부하에서 채팅 요청의 오류율은 1% 미만이다. | 없음 → 할 일 (k6 `thresholds`, [#870](https://github.com/sanghyunbang/pawloop/issues/870)) |
+| NFR-PERF-3 | `[SHOULD]` 상대가 보낸 메시지가 방 화면의 앱에 닿기까지의 전달 지연은 p95 로 (숫자 미정) 안이다. 숫자는 부하 없이 잰 값을 보고 정한다. | 없음 → 할 일 ([#890](https://github.com/sanghyunbang/pawloop/issues/890) 에서 처음 잰다) |
 
 ## 실패에 대비 (REL)
 
 | 번호 | 요구사항 | 확인 |
 |---|---|---|
-| NFR-REL-1 | `[MUST]` DB 연결을 기다리는 요청(`hikaricp_connections_pending`)이 1분 넘게 0보다 크게 남지 않는다. 남으면 그 배포를 되돌린다(ADR-0011). | 없음 → 할 일 (경보 규칙, #865) |
+| NFR-REL-1 | `[MUST]` DB 연결을 기다리는 요청(`hikaricp_connections_pending`)이 1분 넘게 0보다 크게 남지 않는다. 남으면 그 배포를 되돌린다(ADR-0011). | 없음 → 할 일 (경보 규칙, [#865](https://github.com/sanghyunbang/pawloop/issues/865)) |
 
 ## 보안과 개인정보 (SEC)
 

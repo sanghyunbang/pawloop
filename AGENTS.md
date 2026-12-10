@@ -11,7 +11,9 @@
 - **공통 비기능**: 빠르기 · 보안 · 요청 한도 같은 공통 요구는 [nfr.md](docs/product/nfr.md)에 있습니다.
 - **계약**: API 는 [openapi.yaml](docs/api/openapi.yaml)이 기준입니다. 코드가 아니라 계약이 먼저입니다.
 - **결정**: 되돌리기 비싼 결정은 [결정 기록](docs/adr/README.md)에 새 파일로 남깁니다. 옛 기록(`decision-log.md`)은 고치지 않습니다.
+- **작업 루틴**: 이슈를 시작할 때 [작업 루틴](docs/quality/work-routine.md) · [아키텍처 원칙](docs/architecture/principles.md) · [패키지 구조 규약](docs/architecture/package-conventions.md) · [테스트 정책](docs/quality/testing.md)을 먼저 읽습니다.
 - **완료 기준**: PR 전에 [완료 기준](docs/quality/tooling.md#완료-기준)을 지킵니다. 돌린 테스트의 개수를 PR 에 적습니다.
+- **운영**: 배포 · 콘솔 · 운영 명령은 [`docs/operations/`](docs/operations/)에 있습니다. 운영 서버에 부하를 걸지 않습니다.
 - **보관함**: `docs/archive/` 는 읽기만 합니다. 거기 적힌 구성과 명령을 따라 하지 않습니다.
 - **문서를 지키는 테스트**: 문서를 옮기거나 이름을 바꾸면 `backend/src/test/java/com/heattrip/heat_trip_backend/docs/` · `contract/` 의 경로와 `backend/build.gradle` 의 테스트 입력을 같이 고칩니다.
 

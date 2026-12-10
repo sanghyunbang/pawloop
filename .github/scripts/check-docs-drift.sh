@@ -177,7 +177,10 @@ scan() {
   fi
 }
 
-scan "앱 문서가 .env 를 현재형으로 말한다" "docs" '`\.env`|flutter_dotenv' '*.md' "$ALLOW|$RECORD_DIRS"
+# 운영 문서(docs/operations/)는 서버의 `.env` — SSM 에 올리는 운영 환경값 — 를 다룬다. 실재하는 파일이라
+# 이 규칙 밖이다(위 "무엇을 잡지 않는가" 의 backend/.env 와 같은 물건). 죽은 주소 · 옛 스킴 규칙은 그대로 본다.
+OPS_DOCS='^docs/operations/'
+scan "앱 문서가 .env 를 현재형으로 말한다" "docs" '`\.env`|flutter_dotenv' '*.md' "$ALLOW|$RECORD_DIRS|$OPS_DOCS"
 
 # 루트 README 도 본다. 저장소의 첫인상 문서인데 검사 밖에 있었고, 그 사이
 # 넉 달 전을 말하는 서술이 15곳까지 쌓였다(2026-09-02). grep -r 은 파일 하나에도
