@@ -1586,7 +1586,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     // 코스 선이 같이 사라졌다. 선은 그린 쪽이 자기 id 로 지운다([_clearLines]).
     //
     // **아이폰은 한꺼번에 지우지 않는다**(#760). `clearOverlays(type: clusterableMarker)` 를 한 번
-    // 부르면 그 뒤로 숫자 원이 하나도 안 그려져서, 붙어 있는 장소가 통째로 지도에서 빠졌다
+    // 부르면 그 뒤로 클러스터 핀이 하나도 안 그려져서, 붙어 있는 장소가 통째로 지도에서 빠졌다
     // (플러그인의 알려진 문제 — [MapPins] 머리말).
     await _pins.sweepOn(
       c,

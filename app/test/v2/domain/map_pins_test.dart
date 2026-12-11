@@ -1,5 +1,5 @@
 // 지도를 다시 그리기 전에 옛 핀을 치우는 법 (#760) — 아이폰에서 한꺼번에 지우면 그 뒤로
-// 숫자 원이 안 그려져, 붙어 있는 장소가 통째로 지도에서 빠졌다.
+// 클러스터 핀이 안 그려져, 붙어 있는 장소가 통째로 지도에서 빠졌다.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heat_trip_flutter/v2/domain/map_pins.dart';
@@ -13,7 +13,7 @@ void main() {
   setUp(() => calls = []);
 
   group('플랫폼으로 고른다', () {
-    test('아이폰은 id 로 하나씩 — 한꺼번에 지우면 그 뒤로 숫자 원이 안 그려진다', () {
+    test('아이폰은 id 로 하나씩 — 한꺼번에 지우면 그 뒤로 클러스터 핀이 안 그려진다', () {
       expect(MapPins.forPlatform(TargetPlatform.iOS).sweep, PinSweep.byId);
     });
 
@@ -31,7 +31,7 @@ void main() {
       await pins.sweepOn(map, deleteOne: deleteOne, clearAll: clearAll);
 
       expect(calls, ['one:a', 'one:b', 'one:c'],
-          reason: '한꺼번에 지우기(all)가 한 번이라도 불리면 그 뒤로 숫자 원이 안 그려진다');
+          reason: '한꺼번에 지우기(all)가 한 번이라도 불리면 그 뒤로 클러스터 핀이 안 그려진다');
     });
 
     test('처음 그릴 때는 지울 것이 없다 — 아무것도 부르지 않는다', () async {

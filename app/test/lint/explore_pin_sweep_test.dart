@@ -18,7 +18,7 @@ import '../v2/support/dart_source.dart';
 /// 검사하는 파일. 이 경로가 바뀌면 테스트가 먼저 말한다.
 const _screen = 'lib/v2/screens/explore_screen.dart';
 
-/// 장소 핀을 한꺼번에 지우는 호출 — 아이폰에서는 이것이 숫자 원을 끊는다.
+/// 장소 핀을 한꺼번에 지우는 호출 — 아이폰에서는 이것이 클러스터 핀을 끊는다.
 const _clearPins = 'clearOverlays(type: NOverlayType.clusterableMarker)';
 
 void main() {
@@ -39,7 +39,7 @@ void main() {
 
   test('핀을 한꺼번에 지우는 자리는 MapPins 에 넘기는 하나뿐이다', () {
     expect(occurrencesOf(_clearPins, source), 1,
-        reason: '두 번째 자리는 MapPins 를 안 거치고 지운 것입니다. 아이폰에서 그 뒤로 숫자 원이 '
+        reason: '두 번째 자리는 MapPins 를 안 거치고 지운 것입니다. 아이폰에서 그 뒤로 클러스터 핀이 '
             '안 그려집니다 — 옛 핀은 _pins.sweepOn(...) 으로 치우세요.');
     expect(source, contains('clearAll: () => c.$_clearPins'),
         reason: '남은 한 자리는 MapPins 에 "안드로이드에서 쓸 길" 로 넘기는 것이어야 합니다');
@@ -53,7 +53,7 @@ void main() {
         reason: 'MapPins 의 deleteOne 이 실제로 그 핀 하나를 지워야 합니다');
   });
 
-  test('종류 없이 한꺼번에 지우지 않는다 — 숫자 원도, 사용자가 누른 코스 선도 같이 사라진다', () {
+  test('종류 없이 한꺼번에 지우지 않는다 — 클러스터 핀도, 사용자가 누른 코스 선도 같이 사라진다', () {
     expect(occurrencesOf('clearOverlays()', source), 0);
   });
 
