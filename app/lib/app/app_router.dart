@@ -12,6 +12,7 @@ import 'package:heat_trip_flutter/v2/screens/intro_screen.dart';
 import 'package:heat_trip_flutter/v2/screens/main_shell.dart';
 import 'package:heat_trip_flutter/v2/screens/onboarding_screen.dart';
 import 'package:heat_trip_flutter/v2/screens/splash_screen.dart';
+import 'package:heat_trip_flutter/v2/screens/suspended_screen.dart';
 
 /// 스플래시로 튕기기 전에 가려던 곳. 상태가 확정되면 여기로 돌려보낸다.
 ///
@@ -160,6 +161,13 @@ final GoRouter appRouter = GoRouter(
       path: introRoute,
       name: 'intro',
       builder: (context, state) => IntroScreen(onDone: _finishIntro),
+    ),
+    GoRoute(
+      path: suspendedRoute,
+      name: 'suspended',
+      // 여기 닿았다는 것은 정지라는 뜻이다(`authRedirect` 가 그렇게 보낸다). 문구는 상태가 들고 있다.
+      builder: (context, state) =>
+          SuspendedScreen(message: AuthState.suspensionMessage),
     ),
     GoRoute(path: '/home', builder: (context, state) => const MainShell()),
     ...authRoutes,

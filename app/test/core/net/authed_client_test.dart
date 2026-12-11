@@ -553,4 +553,161 @@ void main() {
       );
     });
   });
+
+  // 명세: docs/specs/account-suspension.md — AC-5 · AC-6.
+  group('정지 — 403 ACCOUNT_SUSPENDED (#831)', () {
+    const message = '운영 정책 위반으로 이용이 정지된 계정입니다. 계정 삭제와 로그아웃만 할 수 있습니다. '
+        '정지는 2026년 12월 18일 09:00(한국 시각)에 풀립니다.';
+
+    /// 서버(`ErrorBodyWriter`)가 보내는 모양 그대로다. 한글이 있으니 UTF-8 바이트로 싣는다.
+    http.Response forbidden(String code, {String msg = message}) => http.Response.bytes(
+          utf8.encode(jsonEncode({
+            'error': {'code': code, 'message': msg, 'traceId': 'trace-1'},
+          })),
+          403,
+          headers: {'content-type': 'application/json;charset=UTF-8'},
+        );
+
+    Map<String, dynamic> errorOf(http.Response res) =>
+        (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['error']
+            as Map<String, dynamic>;
+
+    test('정지면 훅이 서버 문구로 한 번 불리고, 호출부는 본문을 그대로 읽는다', () async {
+      final heard = <String>[];
+      final seen = <String>[];
+      final client = AuthedClient(
+        inner: MockClient((req) async {
+          seen.add(req.url.path);
+          return forbidden('ACCOUNT_SUSPENDED');
+        }),
+        baseUrl: _base,
+        store: _FakeTokenStore(access: 'AT-1', refresh: 'RT-1'),
+        onAccountSuspended: (m) async => heard.add(m),
+      );
+
+      final res = await client.getJson(Uri.parse('$_base/auth/me'));
+
+      expect(heard, [message], reason: '훅은 한 번, 서버 문구 그대로');
+      expect(res.statusCode, 403);
+      expect(errorOf(res)['code'], 'ACCOUNT_SUSPENDED',
+          reason: '훅을 부르려고 본문을 읽었어도 호출부는 같은 본문을 받아야 한다');
+      expect(errorOf(res)['message'], message);
+      expect(seen, ['/auth/me'],
+          reason: '403 은 갱신도 재시도도 하지 않는다 — 토큰은 멀쩡하고 같은 답이 돌아온다');
+    });
+
+    test('앱의 실제 조립(LoggingClient 를 낀 것)에서도 훅과 본문이 그대로다', () async {
+      final heard = <String>[];
+      final client = AuthedClient(
+        inner: LoggingClient(MockClient((req) async => forbidden('ACCOUNT_SUSPENDED'))),
+        baseUrl: _base,
+        store: _FakeTokenStore(access: 'AT-1', refresh: 'RT-1'),
+        onAccountSuspended: (m) async => heard.add(m),
+      );
+
+      final res = await client.getJson(Uri.parse('$_base/api/community/posts'));
+
+      expect(heard, [message]);
+      expect(errorOf(res)['message'], message, reason: '한글 문구가 두 번 감싸여도 깨지지 않는다');
+    });
+
+    test('토큰을 갱신하고 다시 보낸 요청이 정지여도 훅이 불린다', () async {
+      final heard = <String>[];
+      var protectedHits = 0;
+      final client = AuthedClient(
+        inner: MockClient((req) async {
+          if (_isRefresh(req)) {
+            return http.Response(_tokensJson('AT-2', 'RT-2'), 200);
+          }
+          protectedHits++;
+          return protectedHits == 1
+              ? http.Response('', 401)
+              : forbidden('ACCOUNT_SUSPENDED');
+        }),
+        baseUrl: _base,
+        store: _FakeTokenStore(access: 'AT-1', refresh: 'RT-1'),
+        onAccountSuspended: (m) async => heard.add(m),
+      );
+
+      final res = await client.getJson(Uri.parse('$_base/api/bookmarks'));
+
+      expect(protectedHits, 2);
+      expect(heard, [message]);
+      expect(res.statusCode, 403);
+      expect(errorOf(res)['code'], 'ACCOUNT_SUSPENDED');
+    });
+
+    test('다른 code 의 403 은 훅을 부르지 않고 본문도 그대로다', () async {
+      for (final code in ['FORBIDDEN', 'CONSENT_REQUIRED']) {
+        final heard = <String>[];
+        final client = AuthedClient(
+          inner: MockClient((req) async => forbidden(code, msg: '막혔습니다')),
+          baseUrl: _base,
+          store: _FakeTokenStore(access: 'AT-1', refresh: 'RT-1'),
+          onAccountSuspended: (m) async => heard.add(m),
+        );
+
+        final res = await client.getJson(Uri.parse('$_base/api/community/bookmarks'));
+
+        expect(heard, isEmpty, reason: '$code 는 정지가 아니다 — 정지 안내로 보내면 안 된다');
+        expect(res.statusCode, 403);
+        expect(errorOf(res)['code'], code,
+            reason: '읽은 본문을 돌려줘야 화면이 $code 를 가른다');
+        expect(errorOf(res)['message'], '막혔습니다');
+      }
+    });
+
+    test('본문이 JSON 이 아닌 403 도 그대로 돌려준다 — 정지로 읽지 않는다', () async {
+      final heard = <String>[];
+      final client = AuthedClient(
+        inner: MockClient((req) async => http.Response('<html>Forbidden</html>', 403)),
+        baseUrl: _base,
+        store: _FakeTokenStore(access: 'AT-1', refresh: 'RT-1'),
+        onAccountSuspended: (m) async => heard.add(m),
+      );
+
+      final res = await client.getJson(Uri.parse('$_base/media/upload'));
+
+      expect(heard, isEmpty);
+      expect(res.statusCode, 403);
+      expect(res.body, '<html>Forbidden</html>');
+    });
+
+    test('훅이 던져도 호출부는 응답을 받는다 — 못 받으면 그 화면은 영원히 기다린다', () async {
+      final client = AuthedClient(
+        inner: MockClient((req) async => forbidden('ACCOUNT_SUSPENDED')),
+        baseUrl: _base,
+        store: _FakeTokenStore(access: 'AT-1', refresh: 'RT-1'),
+        onAccountSuspended: (m) async => throw StateError('훅이 망가졌다'),
+      );
+
+      final res = await client.getJson(Uri.parse('$_base/auth/me'));
+
+      expect(res.statusCode, 403);
+      expect(errorOf(res)['code'], 'ACCOUNT_SUSPENDED');
+    });
+
+    test('suspensionMessageOf — 403 이고 봉투의 code 가 맞을 때만 문구를 준다', () {
+      List<int> bytesOf(Object json) => utf8.encode(jsonEncode(json));
+      String? judge(int status, List<int> bytes) =>
+          AuthedClient.suspensionMessageOf(status, bytes);
+
+      expect(
+        judge(403, bytesOf({'error': {'code': 'ACCOUNT_SUSPENDED', 'message': '정지'}})),
+        '정지',
+      );
+      expect(judge(403, bytesOf({'error': {'code': 'ACCOUNT_SUSPENDED'}})), '',
+          reason: '문구가 없어도 정지는 정지다 — 빈 문구는 화면이 메운다');
+      expect(
+        judge(401, bytesOf({'error': {'code': 'ACCOUNT_SUSPENDED', 'message': '정지'}})),
+        isNull,
+        reason: '정지는 403 으로만 온다',
+      );
+      expect(judge(403, bytesOf({'code': 'ACCOUNT_SUSPENDED'})), isNull,
+          reason: '봉투(error) 밖에 펼친 code 는 계약이 아니다');
+      expect(judge(403, bytesOf([1, 2])), isNull);
+      expect(judge(403, utf8.encode('not json')), isNull);
+      expect(judge(403, const <int>[]), isNull);
+    });
+  });
 }

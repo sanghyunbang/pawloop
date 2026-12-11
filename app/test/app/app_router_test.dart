@@ -592,4 +592,103 @@ void main() {
     });
   });
 
+  // 명세: docs/specs/account-suspension.md — AC-10 · AC-15.
+  group('suspended — 정지 (#831)', () {
+    test('정지면 어디로 가려 하든 정지 안내로', () {
+      for (final where in [
+        homeRoute,
+        splashRoute,
+        loginRoute,
+        onboardingRoute,
+        consentRoute,
+        introRoute,
+        '/home?tab=2',
+        '/explore',
+      ]) {
+        expect(
+          authRedirect(status: AuthStatus.suspended, location: where),
+          suspendedRoute,
+          reason: '$where 가 열리면 정지된 사람이 앱을 쓴다',
+        );
+      }
+    });
+
+    test('정지 안내 자체는 그대로 둔다 — 무한 루프 방지', () {
+      expect(
+        authRedirect(status: AuthStatus.suspended, location: suspendedRoute),
+        isNull,
+      );
+    });
+
+    test('정지가 동의보다 먼저다', () {
+      // 서버도 같은 차례로 답한다 — ACCOUNT_SUSPENDED 가 CONSENT_REQUIRED 보다 먼저.
+      for (final consented in [false, null, true]) {
+        expect(
+          authRedirect(
+            status: AuthStatus.suspended,
+            location: homeRoute,
+            consented: consented,
+          ),
+          suspendedRoute,
+          reason: 'consented=$consented',
+        );
+      }
+    });
+
+    test('정지가 소개·방금 끝난 세션보다도 먼저다', () {
+      expect(
+        authRedirect(
+          status: AuthStatus.suspended,
+          location: homeRoute,
+          introSeen: false,
+          sessionEnded: true,
+        ),
+        suspendedRoute,
+      );
+    });
+
+    test('정지가 아닌데 정지 안내에 있으면 나간다 — 로그인이면 홈, 방금 끝난 세션이면 로그인', () {
+      // 로그아웃·탈퇴·세션 만료 바로 뒤가 이 모양이다.
+      expect(
+        authRedirect(
+          status: AuthStatus.unauthenticated,
+          location: suspendedRoute,
+          sessionEnded: true,
+        ),
+        loginRoute,
+        reason: '나간 사람에게 로그인 화면을 보여 준다',
+      );
+      expect(
+        authRedirect(
+          status: AuthStatus.authenticated,
+          location: suspendedRoute,
+          consented: true,
+        ),
+        homeRoute,
+        reason: '정지가 아닌 사람이 정지 안내에 갇히면 안 된다',
+      );
+      expect(
+        authRedirect(
+          status: AuthStatus.authenticated,
+          location: suspendedRoute,
+          consented: false,
+        ),
+        consentRoute,
+        reason: '나가는 길도 다른 규칙을 그대로 따른다',
+      );
+      expect(
+        authRedirect(status: AuthStatus.unauthenticated, location: suspendedRoute),
+        homeRoute,
+        reason: '둘러보는 사람에게도 정지 안내는 남지 않는다',
+      );
+      expect(
+        authRedirect(status: AuthStatus.unknown, location: suspendedRoute),
+        splashRoute,
+      );
+    });
+
+    test('정지 안내는 보호 목록에 없다 — 정지의 판정은 상태가 한다', () {
+      expect(isProtectedRoute(suspendedRoute), isFalse);
+    });
+  });
 }

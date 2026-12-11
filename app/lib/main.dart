@@ -91,6 +91,13 @@ Future<void> main() async {
     await AuthState.markSessionExpired();
   };
 
+  // 운영자가 이 계정을 정지했으면(403 ACCOUNT_SUSPENDED) 상태를 정지로 둔다 (#831). 위와 같은
+  // 이유로 화면은 옮기지 않는다 — 라우터가 어느 경로든 정지 안내로 보낸다. 앱을 켤 때의
+  // `AuthState.init()` 보다 **먼저** 이어야 한다. 그 첫 `GET /auth/me` 가 정지를 처음 알리는 요청이다.
+  AuthedClient.instance.onAccountSuspended = (message) async {
+    AuthState.markSuspended(message);
+  };
+
   // 저장된 토큰을 서버(`GET /auth/me`)로 검증한다. **await 하지 않는다** —
   // 여기서 네트워크 왕복을 기다리면 첫 프레임 자체가 늦는다. 검증이 끝날 때까지
   // 상태는 `AuthStatus.unknown` 이고 라우터는 스플래시를 띄운다(완료 조건 7).

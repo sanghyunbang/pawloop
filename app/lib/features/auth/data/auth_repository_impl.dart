@@ -47,6 +47,13 @@ enum MeOutcome {
 
   /// 요청이 서버에 닿지 못했거나 5xx. 토큰의 유효성에 대해 아무것도 알려주지 않는다.
   networkError,
+
+  /// 403 `ACCOUNT_SUSPENDED` — 운영자가 이 계정을 정지했다(#831).
+  ///
+  /// [networkError] 와 섞으면 안 된다. 섞으면 앱을 켤 때 "비행기 모드" 로 읽혀 홈이 뜨고, 그 뒤
+  /// 요청마다 실패한다. [unauthorized] 와도 다르다 — 토큰은 멀쩡하므로 다시 로그인시키면 같은
+  /// 답이 돌아온다.
+  suspended,
 }
 
 /// [MeOutcome] 과 (성공 시) 본문.
@@ -56,7 +63,15 @@ class MeResult {
   /// [MeOutcome.ok] 일 때만 non-null.
   final Map<String, dynamic>? user;
 
-  const MeResult(this.outcome, [this.user]);
+  /// [MeOutcome.suspended] 일 때만 non-null — 서버의 정지 문구 그대로.
+  final String? suspensionMessage;
+
+  const MeResult(this.outcome, [this.user]) : suspensionMessage = null;
+
+  const MeResult.suspended(String message)
+      : outcome = MeOutcome.suspended,
+        user = null,
+        suspensionMessage = message;
 }
 
 /// 실제 HTTP 요청을 통해 백엔드와 통신하는 클래스.
@@ -263,6 +278,14 @@ class AuthRepositoryImpl {
         // AuthedClient 가 갱신 + 재시도까지 끝낸 뒤의 401 이다. 세션이 끝났다.
         return const MeResult(MeOutcome.unauthorized);
       }
+
+      // 정지는 403 중에서도 `code` 로만 가른다. 판정은 AuthedClient 와 같은 함수 하나로 한다 —
+      // 두 곳이 따로 읽으면 한쪽만 고쳐지는 날이 온다.
+      final suspension = AuthedClient.suspensionMessageOf(
+        response.statusCode,
+        response.bodyBytes,
+      );
+      if (suspension != null) return MeResult.suspended(suspension);
 
       if (kDebugMode) {
         debugPrint('[X] 유저 정보 불러오기 실패: ${response.statusCode}');
