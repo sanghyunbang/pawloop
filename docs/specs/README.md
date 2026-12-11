@@ -7,6 +7,7 @@
 | 명세 | 도메인 | 상태 | 고친 날 |
 |---|---|---|---|
 | [chat-polling.md](chat-polling.md) — 채팅 메시지 받기(폴링) | 채팅 | 초안 | 2026-12-10 |
+| [account-suspension.md](account-suspension.md) — 계정 정지 · 정지 안내 | 신고·차단 | 구현됨 | 2026-12-11 |
 
 명세를 더하거나 상태를 바꾸면 이 표도 같은 PR 에서 고칩니다.
 

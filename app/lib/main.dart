@@ -40,6 +40,11 @@ Future<void> main() async {
   // 비동기 초기화 전에 바인딩
   WidgetsFlutterBinding.ensureInitialized();
 
+  // 앱을 지웠다 다시 깔았으면 키체인에 남은 옛 로그인을 지운다 (#703). **무엇보다 먼저다** —
+  // 새로 깔렸는지는 SharedPreferences 가 비었는가로 가르므로, 다른 코드가 먼저 쓰면 못 가른다.
+  // 아래의 옛 토큰 옮기기와 `AuthState.init()` 보다도 앞이어야 한다.
+  await AuthState.forgetLoginIfFreshInstall();
+
   // 환경값은 컴파일 타임 --dart-define 으로 들어온다 (Env). 런타임 로드가 없다. → 이슈 #29
 
   // 네이버 지도 SDK 초기화.
@@ -89,6 +94,13 @@ Future<void> main() async {
 
   AuthedClient.instance.onSessionExpired = () async {
     await AuthState.markSessionExpired();
+  };
+
+  // 운영자가 이 계정을 정지했으면(403 ACCOUNT_SUSPENDED) 상태를 정지로 둔다 (#831). 위와 같은
+  // 이유로 화면은 옮기지 않는다 — 라우터가 어느 경로든 정지 안내로 보낸다. 앱을 켤 때의
+  // `AuthState.init()` 보다 **먼저** 이어야 한다. 그 첫 `GET /auth/me` 가 정지를 처음 알리는 요청이다.
+  AuthedClient.instance.onAccountSuspended = (message) async {
+    AuthState.markSuspended(message);
   };
 
   // 저장된 토큰을 서버(`GET /auth/me`)로 검증한다. **await 하지 않는다** —

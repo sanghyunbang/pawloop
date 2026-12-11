@@ -48,6 +48,13 @@
 // 멱등하지 않은 POST/PUT/DELETE 도 401 에 한해 재시도해도 중복 생성이 생기지 않는다.
 // 재시도 대상을 401 로만 한정하는 이유가 이것이다. 5xx·타임아웃은 서버가 처리했는지
 // 알 수 없으므로 **여기서 재시도하지 않는다.**
+//
+// ## 정지된 계정도 여기서 잡는다 (#831)
+//
+// 운영자가 정지한 사람의 요청은 서버가 403 `ACCOUNT_SUSPENDED` 로 막는다(#718). 401 이 아니므로
+// 갱신도 재시도도 하지 않는다 — 토큰은 멀쩡하고, 막힌 이유는 그 사람의 계정에 있다. 대신 훅
+// [AccountSuspendedHook] 을 불러 앱이 정지 안내로 가게 한다. 인증 요청은 전부 이 파일을 지나므로
+// 화면마다 403 을 따로 읽을 필요가 없다.
 
 import 'dart:async';
 import 'dart:convert';
@@ -67,6 +74,14 @@ import 'package:heat_trip_flutter/features/auth/data/dto/auth_tokens.dart';
 /// 저장된 토큰을 지우는 것은 [AuthedClient] 가 이미 한다. 이 훅은 **화면 이동**용이다 —
 /// 라우터(`app_router.dart`)는 #12 소유라 이 파일이 직접 import 하지 않는다.
 typedef SessionExpiredHook = Future<void> Function();
+
+/// 계정이 정지됐을 때(403 `ACCOUNT_SUSPENDED`) 불리는 훅 — 이슈 #831.
+///
+/// [message] 는 서버가 준 정지 문구 그대로다. 기간 정지면 풀리는 한국 시각이 그 안에 있다.
+/// 문구가 비어 오면 빈 문자열이다 — 정지인지는 `code` 가 정하고, 빈 문구는 화면이 메운다.
+///
+/// [SessionExpiredHook] 과 같은 이유로 화면 이동은 하지 않는다. 상태를 바꾸면 라우터가 옮긴다.
+typedef AccountSuspendedHook = Future<void> Function(String message);
 
 /// 갱신 한 번의 결말. **"실패" 를 두 가지로 나누는 것이 이 타입의 전부다.** (#14)
 ///
@@ -111,6 +126,12 @@ class AuthedClient extends http.BaseClient {
   /// 세션 만료 시 호출. null 이면 토큰만 지운다.
   SessionExpiredHook? onSessionExpired;
 
+  /// 정지 응답(403 `ACCOUNT_SUSPENDED`)마다 호출. null 이면 응답만 그대로 돌려준다.
+  ///
+  /// 화면 하나가 요청을 여럿 보내므로 **여러 번 불릴 수 있다.** 두 번째부터 아무 일도 없게 하는
+  /// 것은 받는 쪽(`AuthState.markSuspended`)의 몫이다.
+  AccountSuspendedHook? onAccountSuspended;
+
   /// 진행 중인 갱신. **single-flight 의 전부가 이 필드다.**
   /// 이 필드를 없애고 401 마다 갱신을 보내면 동시성 테스트가 갱신 5회를 관측한다.
   Future<_RefreshResult>? _refreshInFlight;
@@ -120,6 +141,7 @@ class AuthedClient extends http.BaseClient {
     required String baseUrl,
     required AuthTokenStore store,
     this.onSessionExpired,
+    this.onAccountSuspended,
   }) : _inner = inner,
        baseUrl = _stripTrailingSlash(baseUrl),
        _store = store;
@@ -148,6 +170,30 @@ class AuthedClient extends http.BaseClient {
   /// 느려도 정상 응답은 그 안에 옵니다. 타임아웃은 실패로 분류되지만
   /// **세션 종료는 아닙니다** — 토큰을 지우지 않고 다음 요청이 다시 시도합니다.
   static const Duration refreshTimeout = Duration(seconds: 15);
+
+  /// 정지된 계정에 서버가 주는 403 의 `error.code` — 계약 `Error.code`(#718).
+  static const String accountSuspendedCode = 'ACCOUNT_SUSPENDED';
+
+  /// 응답이 "정지된 계정" 이면 서버 문구를, 아니면 null 을 준다 — 이슈 #831.
+  ///
+  /// 본문은 계약의 오류 봉투 `{"error": {"code", "message"}}` 다. **`code` 가 정지를 정한다** —
+  /// 403 은 `FORBIDDEN`(남의 것)·`CONSENT_REQUIRED`(동의 전)도 있어서 상태만으로는 모른다.
+  /// 문구가 없으면 빈 문자열을 준다. JSON 이 아니면 정지가 아니다(null).
+  ///
+  /// 바이트를 받는 이유: JSON 은 UTF-8 이다(RFC 8259). `Content-Type` 의 charset 에 기대면
+  /// 그 헤더가 빠진 응답에서 한글 문구가 깨진다.
+  static String? suspensionMessageOf(int statusCode, List<int> bodyBytes) {
+    if (statusCode != 403) return null;
+    try {
+      final json = jsonDecode(utf8.decode(bodyBytes, allowMalformed: true));
+      final error = json is Map ? json['error'] : null;
+      if (error is! Map || error['code'] != accountSuspendedCode) return null;
+      final message = error['message'];
+      return message is String ? message : '';
+    } on FormatException {
+      return null;
+    }
+  }
 
   // ── 편의 메서드 ────────────────────────────────────────────────────────
   //
@@ -221,6 +267,7 @@ class AuthedClient extends http.BaseClient {
     final template = await _RequestTemplate.capture(request);
 
     final first = await _inner.send(template.build(await _accessToken()));
+    if (first.statusCode == 403) return _checkSuspension(first);
     if (first.statusCode != 401) return first;
 
     // 재생할 수 없는 요청(StreamedRequest)은 재시도 자체가 불가능하다.
@@ -246,6 +293,9 @@ class AuthedClient extends http.BaseClient {
     }
 
     final second = await _inner.send(template.build(renewal.accessToken!));
+    // 갱신 뒤에 다시 보낸 요청도 정지일 수 있다. 예: 정지된 뒤 다시 로그인해 받은 RT 로 갱신했다
+    // (정지는 그 전의 RT 만 폐기한다). 첫 응답과 똑같이 본다.
+    if (second.statusCode == 403) return _checkSuspension(second);
     if (second.statusCode != 401) return second;
 
     // 새 AT 로도 401 이면 더 해 볼 것이 없다. 여기서 멈추지 않으면 무한 루프다.
@@ -350,6 +400,46 @@ class AuthedClient extends http.BaseClient {
         debugPrint('[AuthedClient] 세션 만료 훅 실패: ${e.runtimeType}');
       }
     }
+  }
+
+  /// 403 이면 본문을 읽어 정지인지 본다 — 이슈 #831.
+  ///
+  /// ## 읽은 바이트로 응답을 다시 만든다
+  ///
+  /// 본문 스트림은 한 번만 읽힌다. `code` 를 보려고 읽은 뒤 원래 응답을 돌려주면 호출부는 빈 본문을
+  /// 읽고, `FORBIDDEN` 과 `CONSENT_REQUIRED` 를 가르지 못한다. 그래서 같은 바이트로 새 응답을 만든다.
+  /// 403 일 때만 읽는다. 다른 응답은 받은 그대로 흘려보내서, 이 클래스가 본문을 만지는 자리를
+  /// 정지 하나로 좁힌다.
+  ///
+  /// ## 훅을 기다린 **뒤에** 돌려준다
+  ///
+  /// 그래야 호출부(예: `AuthState.init`)가 응답을 받는 순간 상태는 이미 정지다. 순서가 반대면
+  /// 호출부가 먼저 '로그인됨' 을 적고, 그 뒤에 정지가 들어오는 틈이 생긴다.
+  Future<http.StreamedResponse> _checkSuspension(
+    http.StreamedResponse response,
+  ) async {
+    final bytes = await response.stream.toBytes();
+    final message = suspensionMessageOf(response.statusCode, bytes);
+    if (message != null) {
+      try {
+        await onAccountSuspended?.call(message);
+      } catch (e) {
+        // 훅이 던져도 호출부는 응답을 받아야 한다 — 받지 못하면 그 화면은 영원히 기다린다.
+        if (kDebugMode) {
+          debugPrint('[AuthedClient] 정지 훅 실패: ${e.runtimeType}');
+        }
+      }
+    }
+    return http.StreamedResponse(
+      Stream<List<int>>.value(bytes),
+      response.statusCode,
+      contentLength: bytes.length,
+      request: response.request,
+      headers: response.headers,
+      isRedirect: response.isRedirect,
+      persistentConnection: response.persistentConnection,
+      reasonPhrase: response.reasonPhrase,
+    );
   }
 
   /// 계약상 401 은 본문이 없다. 호출부가 기대하는 모양 그대로 돌려준다.

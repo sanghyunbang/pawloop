@@ -85,6 +85,7 @@ lib/
 | `onboarding_screen.dart` | 신규 가입자 — 반려동물 등록 권유 | 동의 후 (`isNew`) |
 | `splash_screen.dart` | 저장된 토큰 검증 중 머무는 자리 | 앱 시작 |
 | `intro_screen.dart` | **첫 실행 소개** — 가치 3장 · 건너뛰기 · 기기당 한 번(`IntroGate`) · 설정 > 앱 소개 다시 보기 (#323) | 스플래시 뒤 · 로그인 앞 |
+| `suspended_screen.dart` | **정지 안내** — 서버의 정지 문구 그대로 · 로그아웃 · 계정 삭제 · 운영자 연락처. 정지된 동안 다른 화면으로는 못 간다([명세](../specs/account-suspension.md)) | 403 `ACCOUNT_SUSPENDED` 를 받으면 어디서든 (#831) |
 | `location_priming_sheet.dart` | **위치 사전 안내** — 첫 산책 시작 앞 한 장 · 허용하기 뒤에만 OS 대화상자 · 거부한 뒤엔 설정에서 켜기 (#325) | `startWalk()` |
 | ~~`walk_start_point_sheet.dart`~~ | 2026-09-21 삭제 — 멀면 지도 앱으로 넘기던 장(#724). 이제 멀어도 우리 추적 화면에서 시작하고 "코스 시작점까지 N km" 칩이 안내한다 · 옛 설명: 코스가 300m 밖일 때 한 장 · 지도 앱으로 길 안내 / 닫기 · 지금 자리에서 시작하는 길이 없다 · 300m 안이면 이 장 없이 바로 추적 (#623 → #724) | `startWalk()` |
 | `course_sheet.dart` | **코스 장소 시트** — 홈 '오늘의 코스' 카드 본문 → 지도 탭과 같은 장소 시트 · 이 코스 걷기 / 길찾기 / 이 장소의 글 보기 / 이 장소로 글쓰기 · 내 코스는 아직 없음 · **추천 코스** — 1·2·3km 칩(`widgets/place_loop_picker.dart`, `GET /api/places/{contentId}/loop`), 실제 길이·시간을 적고 '이 코스 걷기' 가 그 선을 `startWalk(courseLine:)` 으로 넘겨 추적 화면이 연한 선으로 깐다 (#723 · #725) | 홈 `onOpen`(함수) |
