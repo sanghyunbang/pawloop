@@ -45,6 +45,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:heat_trip_flutter/core/net/auth_token_store.dart';
 import 'package:heat_trip_flutter/v2/data/consent_gate.dart';
@@ -320,6 +321,54 @@ class AuthState {
   }
 
   // ── 앱 시작 ────────────────────────────────────────────────────────────
+
+  /// 이 기기에 앱이 깔려 있다는 표식 — 이슈 #703. SharedPreferences 에 둔다.
+  @visibleForTesting
+  static const String installMarkerKey = 'install_marker_v1';
+
+  /// 앱을 새로 깔았으면 보안 저장소에 남은 토큰을 지운다 — 이슈 #703.
+  ///
+  /// ## 왜
+  ///
+  /// 토큰은 보안 저장소에 있고, iOS 에서 그것은 키체인이다. **키체인은 앱을 지워도 남는다.**
+  /// 그래서 앱을 지웠다 다시 깔면 첫 실행부터 예전 로그인이 살아난다. 앱을 지우는 것은 보통
+  /// "이 기기에서 지운다" 는 뜻이다 — 중고로 넘긴 폰에서는 앞사람의 계정이 열린다.
+  ///
+  /// SharedPreferences 는 앱과 함께 지워진다. 그래서 거기에 둔 [installMarkerKey] 가 없으면
+  /// "새로 깔렸다" 로 읽는다.
+  ///
+  /// ## 옛 버전에서 올라온 사람은 지우지 않는다
+  ///
+  /// 표식이 없는 것은 새로 깔았을 때만이 아니다. 표식을 모르는 옛 버전에서 이 버전으로 올라온
+  /// 첫 실행에도 없다. 그 사람을 로그아웃시키면 안 된다. 둘을 가르는 것은 SharedPreferences 에
+  /// **다른 값이 하나라도 있는가** 다. 새로 깐 앱의 첫 실행에는 아무 값도 없다. 로그인했던
+  /// 사람에게는 로그인 약관 체크 · 동의 기록 · 소개를 본 기록 같은 값이 남아 있다.
+  ///
+  /// ## 순서
+  ///
+  /// - 앱을 켤 때 **무엇보다 먼저** 부른다. 다른 코드가 SharedPreferences 에 먼저 쓰면, 새로 깐
+  ///   앱도 옛 버전에서 올라온 것처럼 보인다. 옛 평문 토큰 옮기기(`migrateLegacyToken`)와
+  ///   [init] 보다도 앞이다.
+  /// - 표식은 토큰을 지운 **뒤에** 적는다. 지우는 사이에 앱이 죽으면 다음 실행에 다시 지운다.
+  ///
+  /// 토큰을 지웠으면 true. 저장소가 터지면 아무것도 안 하고 false — 이것 때문에 앱이 안 켜지면
+  /// 안 된다. 그때는 표식도 안 적으므로 다음 실행에 다시 본다.
+  static Future<bool> forgetLoginIfFreshInstall() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(installMarkerKey) ?? false) return false;
+
+      final freshInstall = prefs.getKeys().isEmpty;
+      if (freshInstall) await _store.clear();
+      await prefs.setBool(installMarkerKey, true);
+      return freshInstall;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[AuthState] 새로 깔렸는지 보다 실패: ${e.runtimeType}');
+      }
+      return false;
+    }
+  }
 
   /// 저장된 토큰으로 **서버에 물어봐서** 상태를 확정한다.
   ///

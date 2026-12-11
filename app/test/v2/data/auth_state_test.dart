@@ -133,6 +133,19 @@ class _DeadConsentServer implements ConsentRepository {
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
 }
 
+/// [clear] 가 불린 순간에 무엇이 보였는지 적는 저장소 — #703 의 순서 검사용.
+class _ClearWatchingStore extends _FakeTokenStore {
+  final Future<void> Function() onClear;
+
+  _ClearWatchingStore({required this.onClear}) : super(access: 'stored-access-token');
+
+  @override
+  Future<void> clear() async {
+    await onClear();
+    await super.clear();
+  }
+}
+
 void main() {
   tearDown(AuthState.resetForTest);
 
@@ -720,6 +733,79 @@ void main() {
 
       expect(AuthState.status.value, AuthStatus.authenticated);
       expect(AuthState.suspensionMessage, isNull);
+    });
+  });
+
+  // 이슈 #703 — 키체인은 앱을 지워도 남는다. SharedPreferences 는 함께 지워진다.
+  group('forgetLoginIfFreshInstall() — 새로 깐 앱 (#703)', () {
+    test('새로 깔렸으면(표식도 다른 값도 없음) 남은 토큰을 지우고 표식을 적는다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final store = _install((req) async => _json(_userJson()),
+          refreshToken: 'stale-refresh-token');
+
+      final forgot = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(forgot, isTrue);
+      expect(store.access, isNull, reason: '키체인에 남은 예전 로그인이 다시 살아나면 안 된다');
+      expect(store.refresh, isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isTrue);
+    });
+
+    test('표식이 있으면 토큰을 건드리지 않는다 — 이게 없으면 켤 때마다 로그아웃시키는 코드도 초록이다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{AuthState.installMarkerKey: true});
+      final store = _install((req) async => _json(_userJson()));
+
+      final forgot = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(forgot, isFalse);
+      expect(store.access, 'stored-access-token');
+      expect(store.clearCount, 0);
+    });
+
+    test('옛 버전에서 올라온 첫 실행은 지우지 않는다 — 표식은 없어도 다른 값이 있다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{'intro_seen_v1': true});
+      final store = _install((req) async => _json(_userJson()));
+
+      final forgot = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(forgot, isFalse);
+      expect(store.access, 'stored-access-token', reason: '업데이트했다고 로그아웃시키면 안 된다');
+      expect(store.clearCount, 0);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isTrue,
+          reason: '다음 실행부터는 표식으로 가른다');
+    });
+
+    test('표식은 토큰을 지운 뒤에 적는다 — 지우다 죽으면 다음 실행에 다시 지운다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      bool? markerWhileClearing;
+      final store = _ClearWatchingStore(onClear: () async {
+        final prefs = await SharedPreferences.getInstance();
+        markerWhileClearing = prefs.getBool(AuthState.installMarkerKey) ?? false;
+      });
+      AuthState.configureForTest(tokenStore: store);
+
+      await AuthState.forgetLoginIfFreshInstall();
+
+      expect(markerWhileClearing, isFalse,
+          reason: '표식을 먼저 적고 지우다 죽으면, 다음 실행은 표식을 보고 토큰을 그대로 둔다');
+      expect(store.access, isNull);
+    });
+
+    test('새로 깐 앱을 켜면 서버에 묻지 않고 로그인 안 됨이다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      var calls = 0;
+      _install((req) async {
+        calls++;
+        return _json(_userJson());
+      });
+
+      await AuthState.forgetLoginIfFreshInstall();
+      await AuthState.init();
+
+      expect(AuthState.status.value, AuthStatus.unauthenticated);
+      expect(calls, 0, reason: '지운 토큰으로 /auth/me 를 부를 일이 없다');
     });
   });
 }
