@@ -177,6 +177,49 @@ void main() {
       expect(find.byType(SuspendedScreen), findsOneWidget);
       expect(find.text(_message), findsOneWidget);
     });
+
+    testWidgets('얹힌 화면이 사라지기 직전에 띄운 알림도 걷는다', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      final client = _wire((req) async => _suspended(), _Tokens());
+      AuthState.signInForTest(const AuthUser(id: 7, nickname: '보리아빠'));
+      final router = GoRouter(
+        initialLocation: homeRoute,
+        refreshListenable: AuthState.status,
+        redirect: (context, state) => authRedirect(
+          status: AuthState.status.value,
+          location: state.matchedLocation,
+          consented: true,
+        ),
+        routes: [
+          GoRoute(path: homeRoute, builder: (_, __) => const _Home()),
+          GoRoute(
+            path: suspendedRoute,
+            builder: (_, __) => SuspendedScreen(message: AuthState.suspensionMessage),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.tap(find.text('채팅 열기'));
+      await tester.pumpAndSettle();
+
+      // 산책 저장이 시뮬레이터에서 한 일과 같다 — 요청이 정지 응답을 받자, 그 화면은 403 을 연결 문제로
+      // 읽고 알림을 띄웠다. 그 사이 정지 훅이 라우터를 움직였다.
+      final res = await client.getJson(Uri.parse('$_base/api/dogs'));
+      ScaffoldMessenger.of(tester.element(find.text('채팅 화면')))
+          .showSnackBar(const SnackBar(content: Text('연결이 불안정해요 · 나중에 다시 보낼게요')));
+      // 알림은 4초 동안 떠 있다. 그보다 짧게만 흘려서, 저절로 사라진 것과 걷은 것을 가른다.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(res.statusCode, 403);
+      expect(find.byType(SuspendedScreen), findsOneWidget);
+      expect(find.text('연결이 불안정해요 · 나중에 다시 보낼게요'), findsNothing,
+          reason: '정지된 사람에게 "나중에 다시 보낼게요" 는 틀린 말이다');
+    });
   });
 }
 

@@ -45,6 +45,17 @@ class SuspendedScreen extends StatefulWidget {
 class _SuspendedScreenState extends State<SuspendedScreen> {
   bool _loggingOut = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // 정지를 알린 요청의 화면이 사라지기 직전에 띄운 알림이 이 화면 위에 남는다. 그 화면은 403 을
+    // 자기 식으로 읽었다 — 산책 저장은 "연결이 불안정해요 · 나중에 다시 보낼게요" 를 띄웠다(시뮬레이터
+    // 확인). 정지된 사람에게는 틀린 말이라, 처음 그려진 뒤 한 번 걷는다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+    });
+  }
+
   String get _message {
     final given = widget.message?.trim() ?? '';
     return given.isEmpty ? SuspendedScreen.fallbackMessage : given;

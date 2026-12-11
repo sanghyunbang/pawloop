@@ -31,6 +31,7 @@
 | 19 | 할 일 만들기 → 순서 바꾸기 → 접기 | 우리 가족 · 오늘의 케어 카드 아래 | `family_screen.dart`(할 일 고치기 줄) → `care_items_screen.dart`(추가 시트 · 끌기 손잡이 · 접기) |
 | 20 | 표시 이름 바꾸기 | 프로필 | `me_screen.dart` → `display_name_screen.dart` |
 | 21 | 기기 접근권한 안내 | 첫 실행 · 설정 | `intro_screen.dart` → `permission_notice_screen.dart` · `settings_screen.dart` → `permission_notice_screen.dart` |
+| 22 | 정지된 계정 → 정지 안내 → 로그아웃 · 탈퇴 | 어느 화면에서든 (서버가 403 `ACCOUNT_SUSPENDED`) | 라우터(`auth_redirect.dart`) → `suspended_screen.dart` → `login_screen.dart` · `settings/account_delete_screen.dart` |
 
 네비게이션 골격은 `main_shell.dart` 의 다섯 자리다: **홈 · 탐색 · 일정 · 커뮤니티 · 채팅**(산책은 홈이 연다, #446). 일정은 #419 가 더했다 — 왼쪽 셋 · 오른쪽 둘로 나눈 것은 FAB 오른쪽에 셋을 두면 알약의 무게가 쏠리기 때문이다. 통계·기록·가족·설정은 탭이 아니라 프로필(`me_screen.dart`)에서 들어간다. `pin_picker_screen.dart` 는 파일은 있으나 지금 어디에서도 열리지 않는다(#322 에서 확인 — 지울지는 따로 정한다).
 
@@ -471,6 +472,25 @@ flowchart TD
 ```
 
 - 고르는 것은 `domain/course_recommender.dart`(규칙, LLM 없음) — 재료 넷은 기기 안: 카탈로그 · 내 코스 · 안전 지수 · 주간 목표.
+
+---
+
+## 22. 정지된 계정 → 정지 안내 (#831)
+
+```mermaid
+flowchart TD
+    A([앱을 켤 때 · 로그인 직후 · 쓰는 도중<br/>403 ACCOUNT_SUSPENDED]) --> H[AuthedClient 의 정지 훅<br/>AuthState.markSuspended]
+    H --> G[라우터: 어느 경로든 suspended_screen.dart 로<br/>얹혀 있던 화면도 함께 걷힌다]
+    G -->|로그아웃| L[POST /auth/logout → login_screen.dart]
+    G -->|계정 삭제| D[settings/account_delete_screen.dart<br/>DELETE /auth/me → login_screen.dart]
+```
+
+**구현 메모**
+
+- 정지는 기기에 저장하지 않는다. 앱을 다시 켜면 서버에 다시 묻고, 그 사이 풀렸으면 그대로 들어간다. 요구사항은 [명세](../specs/account-suspension.md)에 있다.
+- 정지는 그 사람의 RT 를 모두 폐기한다. 그래서 AT 가 만료된 뒤에는 세션 만료(11번)로 로그인 화면이 먼저 뜨고, 다시 로그인하면 정지 안내가 뜬다.
+
+---
 
 ## 관련 문서
 
