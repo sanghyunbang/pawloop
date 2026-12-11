@@ -20,12 +20,19 @@
 
 ## CI
 
-PR 을 열거나 `main` 에 푸시하면 깃헙 액션이 바뀐 경로를 보고 필요한 일만 돌립니다(`.github/workflows/ci.yml`).
+PR 을 열거나 `main` 에 푸시하면 깃헙 액션이 바뀐 경로를 보고 필요한 작업만 돌립니다(`.github/workflows/ci.yml`). PR 아래 검사 목록의 한 줄이 작업(잡) 하나입니다.
 
 | 작업 | 언제 | 무엇을 |
 |---|---|---|
-| 백엔드 — 테스트 + 커버리지 | `backend/**` 나 `docs/**` 가 바뀌면 | `./gradlew test` 와 JaCoCo. 문서를 지키는 테스트가 서버 쪽에 있어서 문서만 바꿔도 돕니다 |
+| 변경 경로 판별 | 언제나 | 바뀐 파일의 경로를 보고, 아래 작업 중 무엇을 돌릴지 고릅니다 |
+| 백엔드 — 테스트 + 커버리지 | `backend/**` 가 바뀌면 | `./gradlew test` 와 JaCoCo |
 | 프론트 — 정적분석 + 테스트 | `app/**` 가 바뀌면 | `flutter analyze`(에러 0건) · `flutter test` |
+| 문서 — 코드와의 드리프트 | `docs/**` · `README.md` · `app/lib/**` 가 바뀌면 | `.github/scripts/check-docs-drift.sh` — 앱 환경값에 대한 낡은 서술 · 죽은 주소 · 옛 딥링크 스킴 · README 그림이 생성기와 같은지 |
+| 문서 — 계약 테스트 | `docs/**` 가 바뀌었는데 백엔드 작업이 안 돌 때 | 저장소 문서를 읽는 서버 테스트 넷 ([#113](https://github.com/sanghyunbang/pawloop/issues/113)) |
+| 문서 — 앱 테스트 | `docs/**` · `backend/src/**` · `README.md` 가 바뀌었는데 프론트 작업이 안 돌 때 | 앱 바깥 파일을 읽는 앱 테스트. 대상은 손으로 적지 않고, `'../docs'` 처럼 앱 바깥을 상대 경로로 읽는 테스트를 찾아서 정합니다 ([#904](https://github.com/sanghyunbang/pawloop/issues/904)) |
+| CI 통과 | 언제나 | 위 작업의 결과를 모아 판정합니다. 건너뛴 작업은 통과로 칩니다. 브랜치 보호가 보는 것은 이 하나입니다 |
+
+PR 아래 목록에는 따로 도는 `비밀값 스캔`(`.github/workflows/secret-scan.yml`)도 함께 뜹니다.
 
 액션이 돌지 못하는 날(계정의 사용 한도)에는 `bash scripts/local-ci.sh all` 로 같은 검사를 돌리고, 돌린 개수를 PR 에 적습니다.
 
