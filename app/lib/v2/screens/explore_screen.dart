@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../data/auth_state.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:heat_trip_flutter/core/config/env.dart';
 import '../widgets/map_unavailable.dart';
@@ -13,6 +14,7 @@ import '../theme/app_tokens.dart';
 import 'post_write_screen.dart';
 import '../domain/pet.dart';
 import '../domain/map_camera_owner.dart';
+import '../domain/map_pins.dart';
 import '../domain/serial_refresh.dart';
 import '../domain/vet_hours.dart';
 import '../walk/route_image.dart';
@@ -1572,6 +1574,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Future<void> _refreshMarkers() => _markerRefresh.run(_refreshMarkersNow);
 
+  /// 다시 그리기 전에 옛 핀을 치우는 법 — 아이폰은 우리가 올린 핀을 id 로 하나씩(#760).
+  final MapPins _pins = MapPins.forPlatform(defaultTargetPlatform);
+
   Future<void> _refreshMarkersNow() async {
     final c = _mapCtrl;
     if (c == null || !mounted) return;
@@ -1579,7 +1584,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
     // 지운다(플러그인 `NaverMapController.kt:216` — `type == null` 이면 `clearOverlays()` +
     // `clearClusterableMarker()`). 그래서 조회가 한 번 돌 때마다 사용자가 보여 달라고 누른
     // 코스 선이 같이 사라졌다. 선은 그린 쪽이 자기 id 로 지운다([_clearLines]).
-    await c.clearOverlays(type: NOverlayType.clusterableMarker);
+    //
+    // **아이폰은 한꺼번에 지우지 않는다**(#760). `clearOverlays(type: clusterableMarker)` 를 한 번
+    // 부르면 그 뒤로 숫자 원이 하나도 안 그려져서, 붙어 있는 장소가 통째로 지도에서 빠졌다
+    // (플러그인의 알려진 문제 — [MapPins] 머리말).
+    await _pins.sweepOn(
+      c,
+      deleteOne: (id) =>
+          c.deleteOverlay(NOverlayInfo(type: NOverlayType.clusterableMarker, id: id)),
+      clearAll: () => c.clearOverlays(type: NOverlayType.clusterableMarker),
+    );
     final markers = <NAddableOverlay>{};
     for (final p in _filtered) {
       final icon = await _markerIcon(p.petCategory);
@@ -1590,6 +1604,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
     // 아이콘을 굽는 사이 지도가 바뀌었으면(탭 이동·재생성) 옛 컨트롤러에 넣지 않는다.
     if (!mounted || _mapCtrl != c) return;
+    // 올리기 **전에** 적는다 — 올리다 중간에 실패해도 다음 번에 그 id 를 지우러 간다.
+    _pins.shown(c, [for (final m in markers) m.info.id]);
     if (markers.isNotEmpty) await c.addOverlayAll(markers);
     // 필터를 바꿔도 카메라는 안 옮긴다 — 사용자가 보고 있는 곳이 기준이다. 산책로만 예외다
     // (`_fitToPlaces`, #328): 가장 가까운 코스가 화면 밖이라 빈 지도가 됐었다.
