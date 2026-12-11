@@ -334,15 +334,15 @@ class AuthState {
   /// 그래서 앱을 지웠다 다시 깔면 첫 실행부터 예전 로그인이 살아난다. 앱을 지우는 것은 보통
   /// "이 기기에서 지운다" 는 뜻이다 — 중고로 넘긴 폰에서는 앞사람의 계정이 열린다.
   ///
-  /// SharedPreferences 는 앱과 함께 지워진다. 그래서 거기에 둔 [installMarkerKey] 가 없으면
-  /// "새로 깔렸다" 로 읽는다.
+  /// SharedPreferences 는 앱과 함께 지워진다. 그래서 **SharedPreferences 가 텅 비었으면** "새로
+  /// 깔렸다" 로 읽는다. 첫 실행이 끝나면 [installMarkerKey] 가 남으므로 다음부터는 비어 있지 않다.
   ///
   /// ## 옛 버전에서 올라온 사람은 지우지 않는다
   ///
-  /// 표식이 없는 것은 새로 깔았을 때만이 아니다. 표식을 모르는 옛 버전에서 이 버전으로 올라온
-  /// 첫 실행에도 없다. 그 사람을 로그아웃시키면 안 된다. 둘을 가르는 것은 SharedPreferences 에
-  /// **다른 값이 하나라도 있는가** 다. 새로 깐 앱의 첫 실행에는 아무 값도 없다. 로그인했던
-  /// 사람에게는 로그인 약관 체크 · 동의 기록 · 소개를 본 기록 같은 값이 남아 있다.
+  /// 표식만 보면 안 된다. 표식을 모르는 옛 버전에서 이 버전으로 올라온 첫 실행에도 표식이 없다.
+  /// 그 사람을 로그아웃시키면 안 된다. 둘을 가르는 것은 SharedPreferences 에 **값이 하나라도
+  /// 있는가** 다. 새로 깐 앱의 첫 실행에는 아무 값도 없다. 로그인했던 사람에게는 로그인 약관
+  /// 체크 · 동의 기록 · 소개를 본 기록 같은 값이 남아 있다.
   ///
   /// ## 순서
   ///
@@ -356,12 +356,19 @@ class AuthState {
   static Future<bool> forgetLoginIfFreshInstall() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(installMarkerKey) ?? false) return false;
+      if (prefs.getKeys().isNotEmpty) {
+        // 한 번이라도 켠 적이 있거나(표식), 옛 버전에서 올라왔다(다른 값). 표식이 없으면 지금
+        // 적어 둔다 — 옛 버전의 값이 나중에 모두 지워져도(옛 평문 토큰 옮기기가 자기 값을 지운다)
+        // 다음 실행이 새로 깐 앱으로 오해하지 않게.
+        if (!(prefs.getBool(installMarkerKey) ?? false)) {
+          await prefs.setBool(installMarkerKey, true);
+        }
+        return false;
+      }
 
-      final freshInstall = prefs.getKeys().isEmpty;
-      if (freshInstall) await _store.clear();
+      await _store.clear();
       await prefs.setBool(installMarkerKey, true);
-      return freshInstall;
+      return true;
     } catch (e) {
       if (kDebugMode) {
         debugPrint('[AuthState] 새로 깔렸는지 보다 실패: ${e.runtimeType}');
