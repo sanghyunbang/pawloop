@@ -114,7 +114,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     U["같은 사람 한 명"]
-    U --> G1["그룹 A<br/>기준: com.cetacealab.heattrip"]
+    U --> G1["그룹 A<br/>기준: 옛 식별자"]
     U --> G2["그룹 B<br/>기준: app.pawloop"]
     G1 --> S1["sub = 001234.abcd…"]
     G2 --> S2["sub = 009876.wxyz…"]

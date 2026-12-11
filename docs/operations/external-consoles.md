@@ -10,7 +10,7 @@
 
 ## 왜 지금 한꺼번에 하나
 
-앱 식별자를 `com.cetacealab.heattrip` → **`app.pawloop`** 으로 옮겼습니다([#597](https://github.com/sanghyunbang/pawloop/issues/597), PR [#610](https://github.com/sanghyunbang/pawloop/issues/610)). 아래 콘솔들이 **전부 그 식별자에 묶여** 등록됩니다.
+앱 식별자를 옛 식별자(값은 [결정 기록](../adr/decision-log.md)에 있습니다) → **`app.pawloop`** 으로 옮겼습니다([#597](https://github.com/sanghyunbang/pawloop/issues/597), PR [#610](https://github.com/sanghyunbang/pawloop/issues/610)). 아래 콘솔들이 **전부 그 식별자에 묶여** 등록됩니다.
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ flowchart LR
 |:---|:---|
 | Application | `Pawloop` (구 `HeatTrip`) |
 | API 선택 | **Dynamic Map 만** — 좌표 변환은 카카오를 씁니다 |
-| Android 패키지 이름 | `com.cetacealab.heattrip` · **`app.pawloop`** 둘 다 |
+| Android 패키지 이름 | 옛 식별자 · **`app.pawloop`** 둘 다 |
 | iOS Bundle ID | 〃 |
 
 **기존 애플리케이션을 고쳤습니다 — 새로 만들지 않았습니다.** 새로 만들면 Client ID 가 바뀌어 `app/dart-define.json` 도 고쳐야 합니다. 옛 패키지명을 지우지 않은 것은 그 패키지로 깔린 앱이 기기에 남아 있을 수 있어서입니다.

@@ -44,7 +44,7 @@
 | AWS S3 · CloudFront (`AWS_*`) | 사진 업로드·전송 | 채워짐 |
 | OpenRouteService (`ORS_API_KEY`) | 코스 경로·왕복 산책 코스 추천([#725](https://github.com/sanghyunbang/pawloop/issues/725)) — 서버에서만 부름 | 채워짐 (2026-09-20 발급, Basic Key · 실제로 불러 200 확인, 한도 헤더 200 — 하루/분당은 대시보드 Key Quotas 로 확정) |
 
-> 네이버 지도 키는 **앱 바이너리에 남는 유일한 과금성 자격증명**입니다(`docs/archive/build-2026-09/implementation-status.md`). 콘솔에서 이 Client ID 에 안드로이드 패키지명 `com.cetacealab.heattrip` 이 등록돼 있어야 합니다. 키 없이 빌드하면 지도 자리에 안내 카드가 뜨고 앱은 계속 돕니다([#182](https://github.com/sanghyunbang/pawloop/issues/182)).
+> 네이버 지도 키는 **앱 바이너리에 남는 유일한 과금성 자격증명**입니다(`docs/archive/build-2026-09/implementation-status.md`). 콘솔에서 이 Client ID 에 안드로이드 패키지명 `app.pawloop` 이 등록돼 있어야 합니다(#597 로 바뀐 지금의 `applicationId`). 키 없이 빌드하면 지도 자리에 안내 카드가 뜨고 앱은 계속 돕니다([#182](https://github.com/sanghyunbang/pawloop/issues/182)).
 
 ---
 
@@ -84,7 +84,7 @@
 
 저장소에 푸시가 **0** 입니다. `google-services.json` 도, firebase 의존성도, 발송 코드도 없습니다.
 
-- [ ] **사람 손** — Firebase 프로젝트를 만들고 안드로이드 앱(`com.cetacealab.heattrip`)을 등록해 `google-services.json` 받기
+- [ ] **사람 손** — Firebase 프로젝트를 만들고 안드로이드 앱(`app.pawloop`)을 등록해 `google-services.json` 받기
 - [ ] **사람 손** — iOS 를 낼 때 `GoogleService-Info.plist` 와 APNs `.p8`(3번과 같은 것)
 
 저녁 산책 알림([#341](https://github.com/sanghyunbang/pawloop/issues/341))은 **푸시가 아닙니다** — 기기 안에서 예약하는 알림이라 Firebase 없이 이미 돕니다. 푸시가 필요한 것은 "앱이 꺼져 있을 때 가족의 채팅·케어 기록을 알리는 것" 입니다.
