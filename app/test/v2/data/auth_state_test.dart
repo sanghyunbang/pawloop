@@ -146,6 +146,22 @@ class _ClearWatchingStore extends _FakeTokenStore {
   }
 }
 
+/// 지우라고 해도 안 지우는 저장소 — 키체인이 지우기를 거절했는데 플러그인이 그 오류를 삼킨 경우(#703).
+class _UndeletableStore extends _FakeTokenStore {
+  _UndeletableStore() : super(access: 'stale-access-token', refresh: 'stale-refresh-token');
+
+  @override
+  Future<void> clear() async => clearCount++;
+}
+
+/// 지우다 던지는 저장소.
+class _ThrowingClearStore extends _FakeTokenStore {
+  _ThrowingClearStore() : super(access: 'stale-access-token');
+
+  @override
+  Future<void> clear() async => throw StateError('키체인이 거절했다');
+}
+
 void main() {
   tearDown(AuthState.resetForTest);
 
@@ -806,6 +822,63 @@ void main() {
 
       expect(AuthState.status.value, AuthStatus.unauthenticated);
       expect(calls, 0, reason: '지운 토큰으로 /auth/me 를 부를 일이 없다');
+    });
+
+    test('저장소가 지우기를 삼켜 토큰이 남으면 표식을 미뤄 두고, 이번 실행은 그 토큰으로 로그인하지 않는다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final store = _UndeletableStore();
+      var calls = 0;
+      final mock = MockClient((req) async {
+        calls++;
+        return _json(_userJson());
+      });
+      AuthState.configureForTest(
+        tokenStore: store,
+        repository: AuthRepositoryImpl(
+          baseUrl: _base,
+          plainClient: mock,
+          authedClient: AuthedClient(inner: mock, baseUrl: _base, store: store),
+        ),
+      );
+
+      final wiped = await AuthState.forgetLoginIfFreshInstall();
+      await AuthState.init();
+
+      expect(wiped, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isFalse,
+          reason: 'true 로 적으면 남은 토큰이 다시는 안 지워진다');
+      expect(AuthState.status.value, AuthStatus.unauthenticated,
+          reason: '남은 토큰으로 예전 로그인이 되살아나면 안 된다');
+      expect(calls, 0);
+    });
+
+    test('지난 실행에 못 지웠으면(표식 false) 그 사이 다른 값이 쌓였어도 다시 지운다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        AuthState.installMarkerKey: false,
+        'intro_seen_v1': true,
+      });
+      final store = _install((req) async => _json(_userJson()),
+          refreshToken: 'stale-refresh-token');
+
+      final wiped = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(wiped, isTrue);
+      expect(store.access, isNull);
+      expect(store.refresh, isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isTrue);
+    });
+
+    test('지우다 던져도 앱은 계속 뜨고, 표식은 false 로 남아 다음 실행에 다시 지운다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      AuthState.configureForTest(tokenStore: _ThrowingClearStore());
+
+      final wiped = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(wiped, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isFalse);
     });
   });
 }

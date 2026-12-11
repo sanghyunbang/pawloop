@@ -28,6 +28,16 @@ void main() {
         reason: '기다리지 않으면 아래의 토큰 읽기와 경주한다');
   });
 
+  test('바인딩을 잇자마자, 첫 번째로 기다리는 단계다 — 그 사이에 아무것도 끼지 않는다', () {
+    final bindingAt = source.indexOf('WidgetsFlutterBinding.ensureInitialized()');
+    final forgetAt = source.indexOf('await AuthState.forgetLoginIfFreshInstall()');
+    expect(bindingAt, greaterThanOrEqualTo(0));
+    expect(forgetAt, greaterThan(bindingAt),
+        reason: '바인딩 전에 부르면 SharedPreferences 가 안 열려, 아무것도 안 지우고 조용히 지나간다');
+    expect(source.indexOf('await ', bindingAt), forgetAt,
+        reason: '그 사이의 시작 단계가 SharedPreferences 에 먼저 쓰면 새로 깐 앱을 못 가른다');
+  });
+
   test('그것이 저장소를 만지는 다른 어떤 시작 단계보다 앞이다', () {
     final forgetAt = source.indexOf('AuthState.forgetLoginIfFreshInstall()');
     for (final later in [

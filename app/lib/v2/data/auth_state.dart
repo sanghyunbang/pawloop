@@ -316,6 +316,7 @@ class AuthState {
     _user = null;
     _sessionEnded = false;
     _suspensionMessage = null;
+    _storedLoginUntrusted = false;
     userRev.value = 0;
     status.value = AuthStatus.unknown;
   }
@@ -351,29 +352,71 @@ class AuthState {
   ///   [init] 보다도 앞이다.
   /// - 표식은 토큰을 지운 **뒤에** 적는다. 지우는 사이에 앱이 죽으면 다음 실행에 다시 지운다.
   ///
-  /// 토큰을 지웠으면 true. 저장소가 터지면 아무것도 안 하고 false — 이것 때문에 앱이 안 켜지면
-  /// 안 된다. 그때는 표식도 안 적으므로 다음 실행에 다시 본다.
+  /// ## 못 지웠을 때
+  ///
+  /// 보안 저장소는 지우기 실패를 삼킨다. 그래서 지운 뒤 **다시 읽어 본다.** 남아 있으면 표식을
+  /// `false`(아직 못 지움)로 적어 다음 실행에 다시 지우고, 이번 실행의 [init] 은 그 토큰으로
+  /// 로그인하지 않는다.
+  ///
+  /// 정말 지웠으면 true. SharedPreferences 를 못 열면 아무것도 안 하고 false — 이것 때문에 앱이
+  /// 안 켜지면 안 된다.
   static Future<bool> forgetLoginIfFreshInstall() async {
+    final SharedPreferences prefs;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      if (prefs.getKeys().isNotEmpty) {
-        // 한 번이라도 켠 적이 있거나(표식), 옛 버전에서 올라왔다(다른 값). 표식이 없으면 지금
-        // 적어 둔다 — 옛 버전의 값이 나중에 모두 지워져도(옛 평문 토큰 옮기기가 자기 값을 지운다)
-        // 다음 실행이 새로 깐 앱으로 오해하지 않게.
-        if (!(prefs.getBool(installMarkerKey) ?? false)) {
-          await prefs.setBool(installMarkerKey, true);
-        }
-        return false;
-      }
-
-      await _store.clear();
-      await prefs.setBool(installMarkerKey, true);
-      return true;
+      prefs = await SharedPreferences.getInstance();
     } catch (e) {
+      // 저장소를 못 열면 새로 깔렸는지 가를 수 없다. 그래도 앱은 켜져야 한다.
       if (kDebugMode) {
         debugPrint('[AuthState] 새로 깔렸는지 보다 실패: ${e.runtimeType}');
       }
       return false;
+    }
+
+    final marker = prefs.getBool(installMarkerKey);
+    if (marker == true) return false;
+    if (marker == null && prefs.getKeys().isNotEmpty) {
+      // 옛 버전에서 올라왔다(다른 값이 있다). 표식을 지금 적어 둔다 — 옛 버전의 값이 나중에 모두
+      // 지워져도(옛 평문 토큰 옮기기가 자기 값을 지운다) 다음 실행이 새로 깐 앱으로 오해하지 않게.
+      await _writeInstallMarker(prefs, true);
+      return false;
+    }
+
+    // 새로 깔렸다(텅 비었다) — 또는 지난 실행에 지우다 실패했다(표식이 false).
+    final wiped = await _wipeStoredLogin();
+    // 못 지웠으면 표식을 false 로 적는다. 그 사이 다른 값이 쌓여 SharedPreferences 가 비지 않아도,
+    // 다음 실행이 이 false 를 보고 다시 지운다.
+    await _writeInstallMarker(prefs, wiped);
+    _storedLoginUntrusted = !wiped;
+    return wiped;
+  }
+
+  /// 새로 깐 앱인데 남은 토큰을 지우지 못했다 — 이번 실행은 그 토큰으로 로그인하지 않는다([init]).
+  static bool _storedLoginUntrusted = false;
+
+  /// 보안 저장소를 비우고 **정말 비었는지 다시 읽어 본다.** 보안 저장소는 지우기 실패를 삼키므로
+  /// (`SecureTokenStore.delete`) 지웠다고 믿고 넘어가면, 남은 토큰이 표식에 가려 다시는 안 지워진다.
+  static Future<bool> _wipeStoredLogin() async {
+    try {
+      await _store.clear();
+      final access = await _store.readAccessToken();
+      final refresh = await _store.readRefreshToken();
+      return (access == null || access.isEmpty) && (refresh == null || refresh.isEmpty);
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[AuthState] 남은 로그인 지우기 실패: ${e.runtimeType}');
+      }
+      return false;
+    }
+  }
+
+  static Future<void> _writeInstallMarker(SharedPreferences prefs, bool done) async {
+    try {
+      await prefs.setBool(installMarkerKey, done);
+    } catch (e) {
+      // 못 적으면 다음 실행이 다시 본다. 앱이 안 켜지는 것보다 낫다.
+      if (kDebugMode) {
+        debugPrint('[AuthState] 설치 표식 쓰기 실패: ${e.runtimeType}');
+      }
     }
   }
 
@@ -397,7 +440,8 @@ class AuthState {
     _suspensionMessage = null;
 
     final token = await _store.readAccessToken();
-    if (token == null || token.isEmpty) {
+    // 새로 깐 앱인데 남은 토큰을 못 지웠으면(#703) 그 토큰을 믿지 않는다 — 예전 로그인이 되살아난다.
+    if (_storedLoginUntrusted || token == null || token.isEmpty) {
       status.value = AuthStatus.unauthenticated;
       return;
     }
