@@ -30,6 +30,7 @@ jobs:
       app: ${{ steps.filter.outputs.app }}
       docs: ${{ steps.filter.outputs.docs }}
       docs_contracts: ${{ steps.filter.outputs.docs_contracts }}
+      docs_app: ${{ steps.filter.outputs.docs_app }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -57,6 +58,13 @@ jobs:
             docs_contracts:
               - 'docs/**'
               - 'backend/src/test/java/com/heattrip/heat_trip_backend/docs/**'
+              - '.github/workflows/ci.yml'
+            # 앱 테스트 중에는 앱 바깥(docs/ · backend/src/ · README.md)을 읽는 것이
+            # 있다. 그 파일들만 바뀐 PR 에서도 그 테스트를 돌리려고 둔다. (#904)
+            docs_app:
+              - 'docs/**'
+              - 'backend/src/**'
+              - 'README.md'
               - '.github/workflows/ci.yml'
 
   backend:
@@ -209,6 +217,50 @@ jobs:
           path: backend/build/reports/tests/test/
           retention-days: 14
 
+  # 앱 쪽에도 #113 과 같은 구멍이 있었다. 저장소 문서를 읽는 앱 테스트(옛 앱
+  # 식별자 · 위치정보 보관 기간 · 산책 목표 숫자)는 app 잡 안에 있는데, app 은
+  # 'app/**' 가 바뀌어야 켜진다. 그래서 문서만 고친 PR 에서는 그 테스트들이
+  # 건너뛰어졌고, #895 가 그렇게 main 의 앱 테스트를 깨뜨린 채 머지됐다. (#904)
+  #
+  # 돌릴 파일은 손으로 적지 않고 찾는다. '../docs' 처럼 앱 바깥을 상대 경로
+  # 문자열로 읽는 테스트 파일이 대상이다. 목록을 손으로 적으면 새 테스트가 생겨도
+  # 빠진 줄 모른다. 하나도 못 찾으면 찾는 규칙이 낡은 것이니 실패한다.
+  #
+  # app 이 켜졌으면 이 잡은 건너뛴다 — 거기서 이미 다 돈다. verdict 는
+  # skipped 를 통과로 보므로 그래도 된다.
+  docs_app_tests:
+    name: 문서 — 앱 테스트
+    needs: changes
+    if: needs.changes.outputs.docs_app == 'true' && needs.changes.outputs.app != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      # app 잡과 같은 버전이어야 한다. 다르면 여기서만 깨지거나 여기서만 통과한다.
+      - name: Flutter 3.44.4 준비
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: 의존성 설치
+        run: flutter pub get
+
+      - name: 앱 바깥 파일을 읽는 테스트
+        run: |
+          files=$(grep -rlE "[\"']\.\./(docs|backend|README\.md)" test --include='*_test.dart' | sort || true)
+          if [ -z "$files" ]; then
+            echo "::error::앱 바깥 파일을 읽는 테스트를 하나도 못 찾았다 — 찾는 규칙이 낡았다"
+            exit 1
+          fi
+          echo "돌릴 테스트 파일 $(echo "$files" | wc -l | tr -d ' ')개:"
+          echo "$files"
+          flutter test $files
+
   # 경로 필터로 건너뛴 잡이 있어도 하나의 상태로 모아 판정한다.
   # 브랜치 보호 규칙에는 이 잡 하나만 등록하면 된다.
   #
@@ -217,7 +269,7 @@ jobs:
   # 깨졌는데도 초록으로 보고된다. 실제로 그렇게 새어나간 적이 있다.
   verdict:
     name: CI 통과
-    needs: [changes, backend, app, docs, docs_tests]
+    needs: [changes, backend, app, docs, docs_tests, docs_app_tests]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -228,6 +280,7 @@ jobs:
           echo "app     = ${{ needs.app.result }}"
           echo "docs    = ${{ needs.docs.result }}"
           echo "docs_tests = ${{ needs.docs_tests.result }}"
+          echo "docs_app_tests = ${{ needs.docs_app_tests.result }}"
 
           # 경로 판별이 성공하지 않았으면 아래 판정 자체를 믿을 수 없다.
           if [ "${{ needs.changes.result }}" != "success" ]; then
@@ -236,7 +289,7 @@ jobs:
           fi
 
           # skipped 는 정상이다. 해당 경로가 안 바뀐 PR 이라는 뜻.
-          for r in "${{ needs.backend.result }}" "${{ needs.app.result }}" "${{ needs.docs.result }}" "${{ needs.docs_tests.result }}"; do
+          for r in "${{ needs.backend.result }}" "${{ needs.app.result }}" "${{ needs.docs.result }}" "${{ needs.docs_tests.result }}" "${{ needs.docs_app_tests.result }}"; do
             case "$r" in
               success|skipped) ;;
               *) echo "::error::검증 실패 (result=$r)"; exit 1 ;;
