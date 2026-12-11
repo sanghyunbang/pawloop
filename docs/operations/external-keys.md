@@ -159,3 +159,5 @@ bash scripts/check-external-keys.sh public   # API 만
 - 지금 기대고 있는 API 중 하나라도 죽어 있으면 **1 로 끝납니다**. 아직 신청 안 한 것은 실패로 세지 않습니다 — 기다리는 것과 깨진 것은 다릅니다.
 
 관련: [#336](https://github.com/sanghyunbang/pawloop/issues/336)(미세먼지) · [#316](https://github.com/sanghyunbang/pawloop/issues/316)(Apple) · [#83](https://github.com/sanghyunbang/pawloop/issues/83)(푸시) · [#200](https://github.com/sanghyunbang/pawloop/issues/200)(신고) · [#235](https://github.com/sanghyunbang/pawloop/issues/235)(A안) · [#40](https://github.com/sanghyunbang/pawloop/issues/40)(키를 서버 뒤로) · [#29](https://github.com/sanghyunbang/pawloop/issues/29)(`.env` 를 앱에서 걷어냈다) · [#182](https://github.com/sanghyunbang/pawloop/issues/182)(지도 키 없을 때)
+
+검증용 한 줄(머지하지 않음, #904): cetacealab
