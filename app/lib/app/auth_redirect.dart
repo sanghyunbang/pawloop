@@ -29,6 +29,9 @@ const String homeRoute = '/home';
 /// 첫 실행 소개(#323). 로그인한 적 없는 기기에서 한 번, 로그인 화면보다 앞.
 const String introRoute = '/intro';
 
+/// 정지 안내 — 이슈 #831. 운영자가 정지한 사람은 여기에만 머문다(서버 문구 · 로그아웃 · 탈퇴).
+const String suspendedRoute = '/suspended';
+
 /// **로그인해야 열리는** 경로의 접두사.
 ///
 /// ## 왜 화이트리스트가 아니라 블랙리스트인가
@@ -72,6 +75,9 @@ bool isProtectedRoute(String location) {
 ///
 /// | 상태 | 경로 | 결과 |
 /// |:---|:---|:---|
+/// | **suspended** | **정지 안내** | **null** |
+/// | **suspended** | **그 밖** | **정지 안내** |
+/// | **suspended 아님** | **정지 안내** | **홈에 있는 것처럼 판정, 그대로면 홈** |
 /// | unknown | 아무 데나 | 스플래시 |
 /// | unknown | 스플래시 | null |
 /// | authenticating | 아무 데나 | null (로그인 화면에 머문다) |
@@ -106,6 +112,27 @@ String? authRedirect({
 }) {
   final path = _pathOf(location);
 
+  // 정지가 **어떤 규칙보다 먼저다** — 동의보다도(#831). 서버도 같은 차례로 답한다
+  // (`ACCOUNT_SUSPENDED` 가 `CONSENT_REQUIRED` 보다 먼저). 정지된 사람에게 동의 화면을 보이면,
+  // 동의해도 아무것도 쓸 수 없는 화면을 하나 더 지나게 된다.
+  if (status == AuthStatus.suspended) {
+    return path == suspendedRoute ? null : suspendedRoute;
+  }
+  // 정지가 아닌데 정지 안내에 있으면 나간다 — 로그아웃·탈퇴·세션 만료 바로 뒤가 그렇다. 안 나가면
+  // 그 사람이 정지 안내에 갇힌다. 갈 곳은 **홈에 있는 것처럼** 아래 규칙에 묻는다. 그래야 방금 끝난
+  // 세션은 로그인으로, 동의 전이면 동의로 간다. 규칙이 '그대로' 라고 하면 홈으로 간다.
+  if (path == suspendedRoute) {
+    return authRedirect(
+          status: status,
+          location: homeRoute,
+          pendingLocation: pendingLocation,
+          sessionEnded: sessionEnded,
+          consented: consented,
+          introSeen: introSeen,
+        ) ??
+        homeRoute;
+  }
+
   // 로그인한 사람이 아직 동의하지 않았으면 **다른 어떤 규칙보다 먼저** 붙잡는다.
   // 온보딩보다 앞인 이유는 반려동물 등록도 개인정보 처리이고, 위치는 그보다 먼저
   // 쓰일 수 있기 때문이다.
@@ -126,6 +153,10 @@ String? authRedirect({
     case AuthStatus.authenticating:
       // 외부 브라우저가 떠 있다. 화면을 옮기면 돌아올 자리가 사라진다.
       return null;
+
+    case AuthStatus.suspended:
+      // 맨 위의 규칙이 이미 답했다. switch 가 모든 상태를 다루도록 같은 답을 한 번 더 적는다.
+      return path == suspendedRoute ? null : suspendedRoute;
 
     case AuthStatus.onboarding:
       // 인증은 됐지만 프로필이 없다. 다른 데로 새지 못하게 붙잡는다.

@@ -100,6 +100,29 @@ _FakeTokenStore _install(
   return store;
 }
 
+/// [_install] 에 정지 훅까지 이은 것 — `main.dart` 의 조립과 같다(#831).
+///
+/// [_install] 의 클라이언트에는 훅이 없어서 `fetchMe` 의 `MeOutcome.suspended` 만으로 정지가 된다.
+/// 이것은 실제 앱처럼 **훅이 먼저** 상태를 바꾸는 길을 잰다.
+_FakeTokenStore _installWithHook(MockClientHandler handler) {
+  final store = _FakeTokenStore(access: 'stored-access-token');
+  final mock = MockClient(handler);
+  AuthState.configureForTest(
+    tokenStore: store,
+    repository: AuthRepositoryImpl(
+      baseUrl: _base,
+      plainClient: mock,
+      authedClient: AuthedClient(
+        inner: mock,
+        baseUrl: _base,
+        store: store,
+        onAccountSuspended: (message) async => AuthState.markSuspended(message),
+      ),
+    ),
+  );
+  return store;
+}
+
 /// 서버를 못 부르는 상황. 동의 게이트가 캐시로 떨어지게 한다.
 class _DeadConsentServer implements ConsentRepository {
   @override
@@ -540,6 +563,163 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getKeys().where(sessionScopedKeys.contains), isEmpty,
           reason: '만료된 세션의 동네·산책 초안·알림 설정이 남으면 다음에 로그인한 사람이 그것을 본다 (#513)');
+    });
+  });
+
+  // 명세: docs/specs/account-suspension.md — AC-8 · AC-9 · AC-14 · AC-15 · AC-16 · AC-17.
+  group('정지 (#831)', () {
+    const message = '운영 정책 위반으로 이용이 정지된 계정입니다. 계정 삭제와 로그아웃만 할 수 있습니다.';
+
+    /// 서버가 정지된 사람에게 주는 403 — `ErrorBodyWriter` 의 모양.
+    http.Response suspendedResponse() => _json(
+          jsonEncode({
+            'error': {'code': 'ACCOUNT_SUSPENDED', 'message': message},
+          }),
+          403,
+        );
+
+    setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+    test('앱을 켤 때 /auth/me 가 정지면 홈이 아니라 정지다 — 서버 문구를 들고 있다', () async {
+      final store = _install((req) async => suspendedResponse());
+
+      await AuthState.init();
+
+      expect(AuthState.status.value, AuthStatus.suspended,
+          reason: '예전에는 이 403 을 네트워크 오류로 읽어 authenticated 로 뒀다 — 홈이 뜨고 요청마다 실패했다');
+      expect(AuthState.suspensionMessage, message);
+      expect(AuthState.sessionEnded, isFalse,
+          reason: '세션은 끝나지 않았다 — 로그인 화면으로 보내면 다시 로그인해도 같은 답이 온다');
+      expect(store.access, 'stored-access-token',
+          reason: '토큰을 지우면 탈퇴를 부를 수 없다 — 서버는 정지된 사람에게 탈퇴를 연다');
+    });
+
+    test('훅이 이어진 실제 조립에서도 같다 — 훅이 먼저 정지로 두고, 켤 때의 확인은 그것을 덮지 않는다', () async {
+      _installWithHook((req) async => suspendedResponse());
+
+      await AuthState.init();
+
+      expect(AuthState.status.value, AuthStatus.suspended);
+      expect(AuthState.suspensionMessage, message);
+    });
+
+    test('정지된 계정으로 로그인하면 왕복 중이었어도 정지다 — 온보딩도 홈도 아니다', () async {
+      _install((req) async => suspendedResponse());
+      AuthState.beginAuthenticating();
+
+      await AuthState.completeLogin(isNew: true);
+
+      expect(AuthState.status.value, AuthStatus.suspended);
+      expect(AuthState.suspensionMessage, message);
+    });
+
+    test('왕복 중에도 정지 훅은 바로 먹는다 — markSessionExpired 의 가드를 베끼지 않았다', () {
+      AuthState.beginAuthenticating();
+
+      AuthState.markSuspended(message);
+
+      expect(AuthState.status.value, AuthStatus.suspended,
+          reason: '정지는 로그인 직후의 GET /auth/me 에서 처음 드러난다 — 바로 왕복 중인 그때다');
+    });
+
+    test('기다리는 사이 다른 요청이 정지를 알리면, 켤 때의 확인이 그것을 덮어쓰지 않는다', () async {
+      // /auth/me 는 서버 오류로 끝난다. 그 사이 다른 요청의 훅이 정지를 알렸다.
+      _install((req) async {
+        AuthState.markSuspended(message);
+        return http.Response('', 503);
+      });
+
+      await AuthState.init();
+
+      expect(AuthState.status.value, AuthStatus.suspended,
+          reason: '503 은 네트워크 오류 갈래라 authenticated 로 덮인다 — 그러면 정지된 사람에게 홈이 뜬다');
+    });
+
+    test('기다리는 사이 정지를 알면, 로그인 직후의 확인도 그것을 덮어쓰지 않는다', () async {
+      _install((req) async {
+        AuthState.markSuspended(message);
+        return _json(_userJson());
+      });
+      AuthState.beginAuthenticating();
+
+      await AuthState.completeLogin(isNew: false);
+
+      expect(AuthState.status.value, AuthStatus.suspended);
+    });
+
+    test('정지를 여러 번 알려도 상태는 한 번만 바뀐다', () {
+      AuthState.signInForTest(const AuthUser(id: 7));
+      var changes = 0;
+      void count() => changes++;
+      AuthState.status.addListener(count);
+      addTearDown(() => AuthState.status.removeListener(count));
+
+      // 화면 하나가 보낸 요청 셋이 모두 정지 응답을 받았다.
+      AuthState.markSuspended('첫 문구');
+      AuthState.markSuspended('둘째 문구');
+      AuthState.markSuspended('셋째 문구');
+
+      expect(changes, 1);
+      expect(AuthState.suspensionMessage, '첫 문구',
+          reason: '두 번째부터는 아무 일도 없다 — 문구도 바뀌지 않는다');
+    });
+
+    test('로그아웃하면 정지에서 나간다 — 서버가 정지된 사람에게 연 길이다', () async {
+      final seen = <String>[];
+      final store = _install((req) async {
+        seen.add('${req.method} ${req.url.path}');
+        return http.Response('', 204);
+      });
+      AuthState.markSuspended(message);
+
+      await AuthState.logout();
+
+      expect(seen, ['POST /auth/logout']);
+      expect(store.access, isNull);
+      expect(AuthState.status.value, AuthStatus.unauthenticated);
+      expect(AuthState.suspensionMessage, isNull);
+      expect(AuthState.sessionEnded, isTrue, reason: '나간 사람에게 로그인 화면을 보여 준다');
+    });
+
+    test('탈퇴하면 정지에서 나간다', () async {
+      final store = _install((req) async => http.Response('', 204));
+      AuthState.markSuspended(message);
+
+      // 탈퇴 화면이 DELETE /auth/me 가 끝난 뒤 부르는 정리다.
+      await AuthState.clearLocalSession();
+
+      expect(store.access, isNull);
+      expect(AuthState.status.value, AuthStatus.unauthenticated);
+      expect(AuthState.suspensionMessage, isNull);
+      expect(AuthState.sessionEnded, isTrue);
+    });
+
+    test('세션이 만료되면 정지에서 나간다 — 토큰이 없으면 탈퇴도 못 한다', () async {
+      _install((req) async => http.Response('', 204));
+      AuthState.markSuspended(message);
+
+      // AuthedClient 가 토큰을 지운 뒤 부르는 훅이다.
+      await AuthState.markSessionExpired();
+
+      expect(AuthState.status.value, AuthStatus.unauthenticated);
+      expect(AuthState.suspensionMessage, isNull);
+      expect(AuthState.sessionEnded, isTrue,
+          reason: '다시 로그인하면 서버가 또 정지라고 답하고, 그때 정지 안내로 다시 온다');
+    });
+
+    test('정지는 기기에 남지 않는다 — 다시 켜서 서버가 200 을 주면 로그인이다', () async {
+      _install((req) async => suspendedResponse());
+      await AuthState.init();
+      expect(AuthState.status.value, AuthStatus.suspended);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), isEmpty, reason: '정지를 기기에 적으면 풀린 뒤에도 남는다');
+
+      // 앱을 다시 켠다. 그 사이 정지가 풀렸다.
+      _install((req) async => _json(_userJson()));
+      await AuthState.init();
+
+      expect(AuthState.status.value, AuthStatus.authenticated);
+      expect(AuthState.suspensionMessage, isNull);
     });
   });
 }

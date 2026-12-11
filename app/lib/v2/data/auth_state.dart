@@ -24,6 +24,14 @@
 //     authenticating ──(취소·실패)──> unauthenticated
 //     authenticated ──(로그아웃 · 세션 만료)──> unauthenticated
 //
+//     (어느 상태든) ──(403 ACCOUNT_SUSPENDED)──> suspended          (#831)
+//     suspended ──(로그아웃 · 탈퇴 · 세션 만료)──> unauthenticated
+//
+// 정지에서 나가는 길은 서버가 연 둘(로그아웃·탈퇴)과 세션 만료뿐이다. 세션 만료는 토큰이 이미
+// 지워진 뒤라 탈퇴조차 할 수 없으므로 로그인 화면으로 보낸다. **그 밖의 전이는 정지를 덮어쓰지
+// 않는다** — 특히 [AuthState.init]·[AuthState.completeLogin] 은 `GET /auth/me` 를 기다리는 사이
+// 정지를 알게 될 수 있다.
+//
 // [AuthStatus.unknown] 은 **스플래시 구간**이다. 이 상태가 없으면 앱이 로그인 화면을
 // 한 프레임 보여줬다가 홈으로 튀는 깜빡임이 생긴다([init] 이 네트워크를 타기 때문이다).
 //
@@ -59,6 +67,13 @@ enum AuthStatus {
 
   /// 서버가 확인해 준 로그인 상태. [AuthState.user] 가 채워져 있다.
   authenticated,
+
+  /// 운영자가 이 계정을 정지했다 — 서버가 403 `ACCOUNT_SUSPENDED` 를 줬다(#831).
+  ///
+  /// 토큰은 멀쩡하다. 서버는 로그아웃과 탈퇴만 받는다. 라우터는 어느 경로든 정지 안내로 보내고,
+  /// 정지 문구는 [AuthState.suspensionMessage] 에 있다. **기기에 저장하지 않는다** — 앱을 다시
+  /// 켜면 서버에 다시 묻고, 그 사이 풀렸으면 그대로 들어간다.
+  suspended,
 }
 
 /// 서버(`GET /auth/me`)가 알려준 나.
@@ -146,8 +161,20 @@ class AuthState {
   static void consumeSessionEnded() => _sessionEnded = false;
 
   /// 서버가 확인해 준 사용자. [AuthStatus.authenticated]·[AuthStatus.onboarding]
-  /// 일 때만 채워져 있다.
+  /// 일 때 채워져 있다.
+  ///
+  /// 쓰는 도중에 정지되면([AuthStatus.suspended]) 그대로 남는다. 로그아웃·탈퇴가
+  /// [clearLocalSession] 에서 그 사람의 동의 기록을 지울 때 쓴다. 앱을 켤 때 정지를 알았으면
+  /// `GET /auth/me` 가 막혀서 비어 있다.
   static AuthUser? get user => _user;
+
+  static String? _suspensionMessage;
+
+  /// 정지 문구 — 서버가 준 그대로. [AuthStatus.suspended] 일 때만 non-null 이다.
+  ///
+  /// 기간 정지면 풀리는 한국 시각이 그 안에 있다. 서버가 빈 문구를 주면 빈 문자열이고,
+  /// 화면이 기본 문구로 메운다.
+  static String? get suspensionMessage => _suspensionMessage;
 
   /// [user] 의 내용이 바뀐 횟수 — 이슈 #665.
   ///
@@ -287,6 +314,7 @@ class AuthState {
     _repository = null;
     _user = null;
     _sessionEnded = false;
+    _suspensionMessage = null;
     userRev.value = 0;
     status.value = AuthStatus.unknown;
   }
@@ -310,6 +338,7 @@ class AuthState {
   static Future<void> init() async {
     status.value = AuthStatus.unknown;
     _user = null;
+    _suspensionMessage = null;
 
     final token = await _store.readAccessToken();
     if (token == null || token.isEmpty) {
@@ -318,6 +347,10 @@ class AuthState {
     }
 
     final me = await _repo.fetchMe();
+    // 기다리는 사이 정지를 알았으면 그대로 둔다(#831). 이 요청의 403 이 `AuthedClient` 의 훅으로
+    // 먼저 들어왔을 수도, 다른 요청이 알렸을 수도 있다. 어느 쪽이든 아래의 '로그인됨' 이 그것을
+    // 덮으면 정지된 사람에게 홈이 뜬다.
+    if (status.value == AuthStatus.suspended) return;
     switch (me.outcome) {
       case MeOutcome.ok:
         _user = AuthUser.fromJson(me.user!);
@@ -334,6 +367,9 @@ class AuthState {
         status.value = AuthStatus.unauthenticated;
       case MeOutcome.networkError:
         status.value = AuthStatus.authenticated;
+      case MeOutcome.suspended:
+        // 훅이 이어져 있지 않은 클라이언트여도 여기서 정지가 된다 — 판정이 응답 하나로 끝난다.
+        markSuspended(me.suspensionMessage ?? '');
     }
   }
 
@@ -354,6 +390,13 @@ class AuthState {
   /// 소셜 신규 가입자가 온보딩으로 가지 못했다.
   static Future<void> completeLogin({required bool isNew}) async {
     final me = await _repo.fetchMe();
+    // 정지된 계정으로 로그인하면 정지가 **바로 여기서** 처음 드러난다(#831). 기다리는 사이 이미
+    // 정지가 됐으면 온보딩·홈으로 덮지 않는다 — [init] 과 같은 이유다.
+    if (status.value == AuthStatus.suspended) return;
+    if (me.outcome == MeOutcome.suspended) {
+      markSuspended(me.suspensionMessage ?? '');
+      return;
+    }
     if (me.outcome == MeOutcome.unauthorized) {
       status.value = AuthStatus.unauthenticated;
       return;
@@ -424,6 +467,7 @@ class AuthState {
     await _store.clear();
     await clearSessionTraces();
     _user = null;
+    _suspensionMessage = null;
     _sessionEnded = true;
     status.value = AuthStatus.unauthenticated;
   }
@@ -442,9 +486,33 @@ class AuthState {
     // 지울 흔적도 없다. 왕복 중에는 아직 아무 세션도 시작되지 않았다.
     if (status.value == AuthStatus.authenticating) return;
 
+    // 정지 중이어도 나간다(#831). 토큰은 `AuthedClient` 가 이미 지웠다 — 정지 안내에 남겨 두면
+    // 탈퇴 버튼이 부를 토큰이 없다. 다시 로그인하면 서버가 또 정지라고 답하고, 그때 다시 온다.
     await clearSessionTraces();
     _user = null;
+    _suspensionMessage = null;
     _sessionEnded = true;
     status.value = AuthStatus.unauthenticated;
+  }
+
+  // ── 정지 ───────────────────────────────────────────────────────────────
+
+  /// 서버가 이 계정을 정지했다고 답했다(403 `ACCOUNT_SUSPENDED`) — 이슈 #831.
+  ///
+  /// `AuthedClient.onAccountSuspended` 가 정지 응답마다 이것을 부른다. 화면 하나가 요청을 여럿
+  /// 보내므로 여러 번 불린다. **두 번째부터는 아무 일도 없다** — 문구도 처음 것을 둔다.
+  ///
+  /// ## [markSessionExpired] 를 베끼지 않는 이유
+  ///
+  /// 그 함수는 로그인 왕복 중([AuthStatus.authenticating])이면 아무것도 안 한다. 정지는 **바로
+  /// 그 순간**(로그인 직후의 `GET /auth/me`)에 처음 드러난다. 그래서 여기는 어느 상태에서든
+  /// 정지로 간다.
+  ///
+  /// 기기의 흔적(토큰·동네·초안)은 지우지 않는다. 세션은 아직 살아 있고, 나가는 길(로그아웃·탈퇴)이
+  /// [clearLocalSession] 에서 지운다. 정지 자체도 기기에 적지 않는다.
+  static void markSuspended(String message) {
+    if (status.value == AuthStatus.suspended) return;
+    _suspensionMessage = message;
+    status.value = AuthStatus.suspended;
   }
 }
