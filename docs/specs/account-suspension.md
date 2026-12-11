@@ -4,7 +4,7 @@
 |---|---|
 | 소속 도메인 | 신고·차단 (`area/moderation`) |
 | 새 개념인가 | 운영자 · 정지 · 정지 안내 · 탈퇴 ([용어집](../domain/glossary.md#신고--정지)) |
-| 상태 | 확정 — 서버는 [#830](https://github.com/sanghyunbang/pawloop/pull/830) 으로 구현됨, 앱은 [#831](https://github.com/sanghyunbang/pawloop/issues/831) 에서 만듭니다 |
+| 상태 | 구현됨 — 서버는 [#830](https://github.com/sanghyunbang/pawloop/pull/830), 앱은 [#831](https://github.com/sanghyunbang/pawloop/issues/831). 운영 서버에는 아직 안 올라갔습니다([#718](https://github.com/sanghyunbang/pawloop/issues/718)) |
 | 관련 결정 | 없음 — 운영자 도구의 설계는 [#718](https://github.com/sanghyunbang/pawloop/issues/718) 의 댓글에 있습니다 |
 | 관련 이슈 | 🎯 [#815](https://github.com/sanghyunbang/pawloop/issues/815) 앱스토어 1.2 재심사 · [#718](https://github.com/sanghyunbang/pawloop/issues/718) 운영자 도구 · [#831](https://github.com/sanghyunbang/pawloop/issues/831) 정지 안내 |
 | 고친 날 | 2026-12-11 |
