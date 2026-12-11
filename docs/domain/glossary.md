@@ -58,3 +58,7 @@
 | **스테이징** | 운영과 같은 크기의 시험 서버. 부하 테스트에 쓰고 평소에는 꺼 둡니다 |
 | **AT · RT** | 접근 토큰 · 갱신 토큰. AT 는 API 를 부를 때, RT 는 AT 가 만료됐을 때 새 AT 를 받을 때 씁니다. RT 는 서버의 `refresh_token` 표에 남습니다 |
 | **이메일 로그인** | 개발 · QA 전용입니다. 정식 로그인은 소셜뿐입니다 (ADR-0022) |
+| **지표** | 서버가 스스로 세어 두는 숫자. 예: 채팅 조회 수(`chat.poll`), 요청 하나에 걸린 시간(`http.server.requests`). 서버는 이 숫자들을 `/actuator/prometheus` 주소에 글자로 내어 놓습니다 |
+| **수집** | Prometheus 가 15초마다 서버의 `/actuator/prometheus` 에 찾아가 지표를 받아 저장하는 것. 영어로 scrape 입니다. 서버가 보내지 않고 Prometheus 가 가져갑니다. "긁는다" 로 옮기지 않습니다. 설정은 [`prometheus.yml`](../../backend/prometheus/prometheus.yml) |
+| **Prometheus** | 지표를 수집해 시간 순서로 쌓아 두는 프로그램. 컨테이너로 띄우고, 설정은 [`docker-compose.observability.yml`](../../backend/docker-compose.observability.yml) 에 있습니다 |
+| **Grafana** | Prometheus 에 쌓인 지표를 그래프로 보여 주는 화면. 지표를 스스로 모으지 않고 Prometheus 에서 읽기만 합니다. 대시보드는 [`backend/grafana/dashboards/`](../../backend/grafana/dashboards/) |
