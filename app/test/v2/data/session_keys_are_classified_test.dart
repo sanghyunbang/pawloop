@@ -19,6 +19,7 @@ import 'package:heat_trip_flutter/v2/data/session_traces.dart';
 /// 세션이 끝나도 **남기는** 키와 그 이유. 이유를 못 적겠으면 지우는 쪽이다.
 const Map<String, String> _deviceKeys = <String, String>{
   'intro_seen_v1': '소개는 기기에 한 번이다. 다음 사람이 다시 볼 이유가 없다',
+  'install_marker_v1': '이 기기에 앱이 깔려 있다는 표식이다(#703). 로그아웃해도 앱은 그대로 깔려 있다',
   'login_terms_agreed_v1': '로그인 전 약관 체크는 계정이 생기기 전의 기기 사실이다(문서 버전과 함께 남는다). '
       '계정마다의 동의는 로그인 뒤 동의 화면이 서버에 따로 남긴다',
   'location_paused_v1': '끈 것을 켜면 안 된다 — 지우면 위치 수집이 도로 켜진다(위치정보법 제24조)',

@@ -45,6 +45,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:heat_trip_flutter/core/net/auth_token_store.dart';
 import 'package:heat_trip_flutter/v2/data/consent_gate.dart';
@@ -315,11 +316,109 @@ class AuthState {
     _user = null;
     _sessionEnded = false;
     _suspensionMessage = null;
+    _storedLoginUntrusted = false;
     userRev.value = 0;
     status.value = AuthStatus.unknown;
   }
 
   // ── 앱 시작 ────────────────────────────────────────────────────────────
+
+  /// 이 기기에 앱이 깔려 있다는 표식 — 이슈 #703. SharedPreferences 에 둔다.
+  @visibleForTesting
+  static const String installMarkerKey = 'install_marker_v1';
+
+  /// 앱을 새로 깔았으면 보안 저장소에 남은 토큰을 지운다 — 이슈 #703.
+  ///
+  /// ## 왜
+  ///
+  /// 토큰은 보안 저장소에 있고, iOS 에서 그것은 키체인이다. **키체인은 앱을 지워도 남는다.**
+  /// 그래서 앱을 지웠다 다시 깔면 첫 실행부터 예전 로그인이 살아난다. 앱을 지우는 것은 보통
+  /// "이 기기에서 지운다" 는 뜻이다 — 중고로 넘긴 폰에서는 앞사람의 계정이 열린다.
+  ///
+  /// SharedPreferences 는 앱과 함께 지워진다. 그래서 **SharedPreferences 가 텅 비었으면** "새로
+  /// 깔렸다" 로 읽는다. 첫 실행이 끝나면 [installMarkerKey] 가 남으므로 다음부터는 비어 있지 않다.
+  ///
+  /// ## 옛 버전에서 올라온 사람은 지우지 않는다
+  ///
+  /// 표식만 보면 안 된다. 표식을 모르는 옛 버전에서 이 버전으로 올라온 첫 실행에도 표식이 없다.
+  /// 그 사람을 로그아웃시키면 안 된다. 둘을 가르는 것은 SharedPreferences 에 **값이 하나라도
+  /// 있는가** 다. 새로 깐 앱의 첫 실행에는 아무 값도 없다. 로그인했던 사람에게는 로그인 약관
+  /// 체크 · 동의 기록 · 소개를 본 기록 같은 값이 남아 있다.
+  ///
+  /// ## 순서
+  ///
+  /// - 앱을 켤 때 **무엇보다 먼저** 부른다. 다른 코드가 SharedPreferences 에 먼저 쓰면, 새로 깐
+  ///   앱도 옛 버전에서 올라온 것처럼 보인다. 옛 평문 토큰 옮기기(`migrateLegacyToken`)와
+  ///   [init] 보다도 앞이다.
+  /// - 표식은 토큰을 지운 **뒤에** 적는다. 지우는 사이에 앱이 죽으면 다음 실행에 다시 지운다.
+  ///
+  /// ## 못 지웠을 때
+  ///
+  /// 보안 저장소는 지우기 실패를 삼킨다. 그래서 지운 뒤 **다시 읽어 본다.** 남아 있으면 표식을
+  /// `false`(아직 못 지움)로 적어 다음 실행에 다시 지우고, 이번 실행의 [init] 은 그 토큰으로
+  /// 로그인하지 않는다.
+  ///
+  /// 정말 지웠으면 true. SharedPreferences 를 못 열면 아무것도 안 하고 false — 이것 때문에 앱이
+  /// 안 켜지면 안 된다.
+  static Future<bool> forgetLoginIfFreshInstall() async {
+    final SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } catch (e) {
+      // 저장소를 못 열면 새로 깔렸는지 가를 수 없다. 그래도 앱은 켜져야 한다.
+      if (kDebugMode) {
+        debugPrint('[AuthState] 새로 깔렸는지 보다 실패: ${e.runtimeType}');
+      }
+      return false;
+    }
+
+    final marker = prefs.getBool(installMarkerKey);
+    if (marker == true) return false;
+    if (marker == null && prefs.getKeys().isNotEmpty) {
+      // 옛 버전에서 올라왔다(다른 값이 있다). 표식을 지금 적어 둔다 — 옛 버전의 값이 나중에 모두
+      // 지워져도(옛 평문 토큰 옮기기가 자기 값을 지운다) 다음 실행이 새로 깐 앱으로 오해하지 않게.
+      await _writeInstallMarker(prefs, true);
+      return false;
+    }
+
+    // 새로 깔렸다(텅 비었다) — 또는 지난 실행에 지우다 실패했다(표식이 false).
+    final wiped = await _wipeStoredLogin();
+    // 못 지웠으면 표식을 false 로 적는다. 그 사이 다른 값이 쌓여 SharedPreferences 가 비지 않아도,
+    // 다음 실행이 이 false 를 보고 다시 지운다.
+    await _writeInstallMarker(prefs, wiped);
+    _storedLoginUntrusted = !wiped;
+    return wiped;
+  }
+
+  /// 새로 깐 앱인데 남은 토큰을 지우지 못했다 — 이번 실행은 그 토큰으로 로그인하지 않는다([init]).
+  static bool _storedLoginUntrusted = false;
+
+  /// 보안 저장소를 비우고 **정말 비었는지 다시 읽어 본다.** 보안 저장소는 지우기 실패를 삼키므로
+  /// (`SecureTokenStore.delete`) 지웠다고 믿고 넘어가면, 남은 토큰이 표식에 가려 다시는 안 지워진다.
+  static Future<bool> _wipeStoredLogin() async {
+    try {
+      await _store.clear();
+      final access = await _store.readAccessToken();
+      final refresh = await _store.readRefreshToken();
+      return (access == null || access.isEmpty) && (refresh == null || refresh.isEmpty);
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[AuthState] 남은 로그인 지우기 실패: ${e.runtimeType}');
+      }
+      return false;
+    }
+  }
+
+  static Future<void> _writeInstallMarker(SharedPreferences prefs, bool done) async {
+    try {
+      await prefs.setBool(installMarkerKey, done);
+    } catch (e) {
+      // 못 적으면 다음 실행이 다시 본다. 앱이 안 켜지는 것보다 낫다.
+      if (kDebugMode) {
+        debugPrint('[AuthState] 설치 표식 쓰기 실패: ${e.runtimeType}');
+      }
+    }
+  }
 
   /// 저장된 토큰으로 **서버에 물어봐서** 상태를 확정한다.
   ///
@@ -341,7 +440,8 @@ class AuthState {
     _suspensionMessage = null;
 
     final token = await _store.readAccessToken();
-    if (token == null || token.isEmpty) {
+    // 새로 깐 앱인데 남은 토큰을 못 지웠으면(#703) 그 토큰을 믿지 않는다 — 예전 로그인이 되살아난다.
+    if (_storedLoginUntrusted || token == null || token.isEmpty) {
       status.value = AuthStatus.unauthenticated;
       return;
     }

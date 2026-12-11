@@ -133,6 +133,35 @@ class _DeadConsentServer implements ConsentRepository {
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
 }
 
+/// [clear] 가 불린 순간에 무엇이 보였는지 적는 저장소 — #703 의 순서 검사용.
+class _ClearWatchingStore extends _FakeTokenStore {
+  final Future<void> Function() onClear;
+
+  _ClearWatchingStore({required this.onClear}) : super(access: 'stored-access-token');
+
+  @override
+  Future<void> clear() async {
+    await onClear();
+    await super.clear();
+  }
+}
+
+/// 지우라고 해도 안 지우는 저장소 — 키체인이 지우기를 거절했는데 플러그인이 그 오류를 삼킨 경우(#703).
+class _UndeletableStore extends _FakeTokenStore {
+  _UndeletableStore() : super(access: 'stale-access-token', refresh: 'stale-refresh-token');
+
+  @override
+  Future<void> clear() async => clearCount++;
+}
+
+/// 지우다 던지는 저장소.
+class _ThrowingClearStore extends _FakeTokenStore {
+  _ThrowingClearStore() : super(access: 'stale-access-token');
+
+  @override
+  Future<void> clear() async => throw StateError('키체인이 거절했다');
+}
+
 void main() {
   tearDown(AuthState.resetForTest);
 
@@ -720,6 +749,136 @@ void main() {
 
       expect(AuthState.status.value, AuthStatus.authenticated);
       expect(AuthState.suspensionMessage, isNull);
+    });
+  });
+
+  // 이슈 #703 — 키체인은 앱을 지워도 남는다. SharedPreferences 는 함께 지워진다.
+  group('forgetLoginIfFreshInstall() — 새로 깐 앱 (#703)', () {
+    test('새로 깔렸으면(표식도 다른 값도 없음) 남은 토큰을 지우고 표식을 적는다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final store = _install((req) async => _json(_userJson()),
+          refreshToken: 'stale-refresh-token');
+
+      final forgot = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(forgot, isTrue);
+      expect(store.access, isNull, reason: '키체인에 남은 예전 로그인이 다시 살아나면 안 된다');
+      expect(store.refresh, isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isTrue);
+    });
+
+    test('표식이 있으면 토큰을 건드리지 않는다 — 이게 없으면 켤 때마다 로그아웃시키는 코드도 초록이다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{AuthState.installMarkerKey: true});
+      final store = _install((req) async => _json(_userJson()));
+
+      final forgot = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(forgot, isFalse);
+      expect(store.access, 'stored-access-token');
+      expect(store.clearCount, 0);
+    });
+
+    test('옛 버전에서 올라온 첫 실행은 지우지 않는다 — 표식은 없어도 다른 값이 있다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{'intro_seen_v1': true});
+      final store = _install((req) async => _json(_userJson()));
+
+      final forgot = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(forgot, isFalse);
+      expect(store.access, 'stored-access-token', reason: '업데이트했다고 로그아웃시키면 안 된다');
+      expect(store.clearCount, 0);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isTrue,
+          reason: '다음 실행부터는 표식으로 가른다');
+    });
+
+    test('표식은 토큰을 지운 뒤에 적는다 — 지우다 죽으면 다음 실행에 다시 지운다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      bool? markerWhileClearing;
+      final store = _ClearWatchingStore(onClear: () async {
+        final prefs = await SharedPreferences.getInstance();
+        markerWhileClearing = prefs.getBool(AuthState.installMarkerKey) ?? false;
+      });
+      AuthState.configureForTest(tokenStore: store);
+
+      await AuthState.forgetLoginIfFreshInstall();
+
+      expect(markerWhileClearing, isFalse,
+          reason: '표식을 먼저 적고 지우다 죽으면, 다음 실행은 표식을 보고 토큰을 그대로 둔다');
+      expect(store.access, isNull);
+    });
+
+    test('새로 깐 앱을 켜면 서버에 묻지 않고 로그인 안 됨이다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      var calls = 0;
+      _install((req) async {
+        calls++;
+        return _json(_userJson());
+      });
+
+      await AuthState.forgetLoginIfFreshInstall();
+      await AuthState.init();
+
+      expect(AuthState.status.value, AuthStatus.unauthenticated);
+      expect(calls, 0, reason: '지운 토큰으로 /auth/me 를 부를 일이 없다');
+    });
+
+    test('저장소가 지우기를 삼켜 토큰이 남으면 표식을 미뤄 두고, 이번 실행은 그 토큰으로 로그인하지 않는다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final store = _UndeletableStore();
+      var calls = 0;
+      final mock = MockClient((req) async {
+        calls++;
+        return _json(_userJson());
+      });
+      AuthState.configureForTest(
+        tokenStore: store,
+        repository: AuthRepositoryImpl(
+          baseUrl: _base,
+          plainClient: mock,
+          authedClient: AuthedClient(inner: mock, baseUrl: _base, store: store),
+        ),
+      );
+
+      final wiped = await AuthState.forgetLoginIfFreshInstall();
+      await AuthState.init();
+
+      expect(wiped, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isFalse,
+          reason: 'true 로 적으면 남은 토큰이 다시는 안 지워진다');
+      expect(AuthState.status.value, AuthStatus.unauthenticated,
+          reason: '남은 토큰으로 예전 로그인이 되살아나면 안 된다');
+      expect(calls, 0);
+    });
+
+    test('지난 실행에 못 지웠으면(표식 false) 그 사이 다른 값이 쌓였어도 다시 지운다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        AuthState.installMarkerKey: false,
+        'intro_seen_v1': true,
+      });
+      final store = _install((req) async => _json(_userJson()),
+          refreshToken: 'stale-refresh-token');
+
+      final wiped = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(wiped, isTrue);
+      expect(store.access, isNull);
+      expect(store.refresh, isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isTrue);
+    });
+
+    test('지우다 던져도 앱은 계속 뜨고, 표식은 false 로 남아 다음 실행에 다시 지운다', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      AuthState.configureForTest(tokenStore: _ThrowingClearStore());
+
+      final wiped = await AuthState.forgetLoginIfFreshInstall();
+
+      expect(wiped, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AuthState.installMarkerKey), isFalse);
     });
   });
 }
