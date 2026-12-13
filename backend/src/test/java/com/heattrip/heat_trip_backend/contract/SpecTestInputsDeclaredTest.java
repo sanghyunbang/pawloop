@@ -40,7 +40,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * (지금 아는 것: {@code mysql/} · {@code docker-compose.yml} · {@code .gitignore} ·
  * {@code .dockerignore} · {@code infra/terraform/**}{@code /*.tftpl} · {@code Caddyfile} ·
  * {@code docker-compose.prod.yml} · {@code docs/api} ·
- * {@code docs/architecture/backend} · {@code docs/adr} · {@code docs/domain})
+ * {@code docs/architecture/backend} · {@code docs/adr} · {@code docs/domain} ·
+ * {@code docs/} 전체 · {@code .github/workflows/ci.yml})
+ *
+ * <p>바깥 경로({@code ../} 로 시작하는 선언)를 더했다면 CI 의 서버 잡 경로 필터에도 더해야
+ * 한다. 빠지면 {@link BackendCiWatchesTestInputsTest} 가 빨간불을 낸다(#908).
  *
  * <p>네트워크를 타지 않는다. 저장소 안의 파일만 읽는다.
  */
@@ -144,6 +148,23 @@ class SpecTestInputsDeclaredTest {
         assertThat(buildGradle)
                 .contains("file('Caddyfile'), file('docker-compose.prod.yml')")
                 .contains("withPropertyName('prodEdge')");
+    }
+
+    @Test
+    @DisplayName("docs/ 전체와 CI 설정(ci.yml)이 test 태스크의 입력으로 선언돼 있다")
+    void allDocsAndCiWorkflow_areDeclaredAsTestInputs() {
+        // DocsHaveNoLocalPathsTest 는 docs/ 의 마크다운을 전부 읽는다. docs/ 의 일부만 선언돼
+        // 있던 동안 docs/operations/ 에 로컬 경로를 심고 돌리면 이랬다(#908, 2026-12-14):
+        //   Task :test UP-TO-DATE / BUILD SUCCESSFUL   ← 테스트가 돌지 않았다
+        // BackendCiWatchesTestInputsTest 는 ci.yml 을 읽는다. 선언이 없으면 CI 의 경로 필터만
+        // 고쳤을 때 그 대조가 돌지 않는다.
+        assertThat(buildGradle)
+                .as("선언이 없으면 선언 밖 문서만 고쳤을 때 test 가 UP-TO-DATE · FROM-CACHE 로 건너뛴다 (#908)")
+                .contains("fileTree(dir: file('../docs'), include: '**/*')")
+                .contains("withPropertyName('allDocs')");
+        assertThat(buildGradle)
+                .contains("file('../.github/workflows/ci.yml')")
+                .contains("withPropertyName('ciWorkflow')");
     }
 
     @Test

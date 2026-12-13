@@ -259,7 +259,9 @@ flutter test            프론트 테스트
 **CI는 #22에서 구축을 마쳤습니다.** PR을 올리면 자동으로 돕니다.
 
 - 경로 필터로 잡을 나눠서, 백엔드만 바꾼 PR은 프론트 잡을 건너뜁니다
-- 저장소 문서를 읽는 테스트는 문서만 바꾼 PR 에서도 돌아야 합니다. 서버 쪽은 `문서 — 계약 테스트`([#113](https://github.com/sanghyunbang/pawloop/issues/113)), 앱 쪽은 `문서 — 앱 테스트`([#904](https://github.com/sanghyunbang/pawloop/issues/904))가 그 일을 합니다. 앱 테스트가 앱 바깥 파일을 읽을 때는 `'../docs/...'` 처럼 상대 경로 문자열로 적습니다 — CI 가 그 문자열로 돌릴 테스트를 찾습니다
+- 저장소의 다른 폴더를 읽는 테스트는 그 폴더만 바꾼 PR 에서도 돌아야 합니다.
+  - 서버 쪽: 서버 테스트가 `backend/` 바깥 파일을 읽으면 그 경로를 `backend/build.gradle` 의 test 입력으로 선언하고, `ci.yml` 의 백엔드 경로 필터에도 더합니다. 그 파일이 바뀌면 서버 테스트 전체가 돕니다. 선언이 없으면 그 파일만 바뀌었을 때 test 가 지난 결과를 꺼내 쓰고, 필터에 없으면 잡이 아예 켜지지 않습니다. 둘이 어긋나면 `BackendCiWatchesTestInputsTest` 가 실패합니다([#908](https://github.com/sanghyunbang/pawloop/issues/908)). 예전의 `문서 — 계약 테스트`([#113](https://github.com/sanghyunbang/pawloop/issues/113))는 넷만 돌려서 이 방식으로 바꿨습니다
+  - 앱 쪽: `문서 — 앱 테스트`([#904](https://github.com/sanghyunbang/pawloop/issues/904))가 그 일을 합니다. 앱 테스트가 앱 바깥 파일을 읽을 때는 `'../docs/...'` 처럼 상대 경로 문자열로 적습니다 — CI 가 그 문자열로 돌릴 테스트를 찾습니다
 - `main`은 브랜치 보호가 걸려 있고 `CI 통과` 검사가 필수입니다. **직접 push할 수 없습니다**
 - 커버리지 게이트는 `OAuth/**`·`user/**`에만 걸려 있고 하한은 **0.80** 입니다(실측 83.3%). 하한 이력과 근거는 `backend/build.gradle` 의 주석에 남아 있습니다 — 올릴 때는 근거를 남기고, **내리는 것은 금지**입니다
 - 백엔드 테스트는 이제 **Docker 를 요구합니다**([#26](https://github.com/sanghyunbang/pawloop/issues/26)). Actions `ubuntu-latest` 는 기본 탑재라 CI 는 문제없고, 로컬에서는 Docker 가 떠 있어야 `./gradlew test` 가 돕니다
