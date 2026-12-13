@@ -294,3 +294,5 @@ cd ~/Projects/heattrip/backend/infra/terraform/envs/staging/backend
 
 - 결제 수단이 살아 있는가 — 카드 만료로 자동 갱신이 실패하는 것이 도메인을 잃는 가장 흔한 경로다
 - 등록 연락처 이메일이 아직 받아지는 이메일인가 — 갱신·이전 경고가 그리로 간다
+
+/home/nobody/planted-by-908 — 검증용 한 줄. 이 PR 은 머지하지 않습니다(#908)
