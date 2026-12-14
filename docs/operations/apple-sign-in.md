@@ -24,7 +24,7 @@ flowchart TD
 **우리는 오른쪽입니다.** 증거는 앱 코드입니다.
 
 ```
-app/lib/features/auth/service/social_login_service.dart:137
+app/lib/features/auth/service/social_login_service.dart
   url: '$baseUrl/oauth2/authorization/$provider?state=$state'
 ```
 
@@ -73,7 +73,7 @@ sequenceDiagram
 
 | `backend/.env` 값 | JWT 의 어디 | 콘솔의 어디서 나오나 |
 |:---|:---|:---|
-| `APPLE_TEAM_ID` | `iss` | Membership details (또는 키 화면의 `RGY6Y3UDV7.xxx` 앞부분) |
+| `APPLE_TEAM_ID` | `iss` | Membership details (또는 키 화면의 `<팀 ID>.xxx` 앞부분) |
 | `APPLE_KEY_ID` | `kid` | Keys → 그 키의 Key ID |
 | `APPLE_CLIENT_ID` | `sub` · 요청의 `client_id` | Identifiers → **Services ID** |
 | `APPLE_PRIVATE_KEY` | 서명 | `.p8` 파일 내용 (**한 번만 받을 수 있다**) |
@@ -129,30 +129,19 @@ flowchart TD
 
 그래서 **키와 Services ID 의 Primary App ID 가 같아야** 하고, 그 값은 앱이 실제로 나갈 번들 ID(**`app.pawloop`**)여야 합니다.
 
-## 6. 지금 바꿔도 안전한 이유
+## 6. 이제는 바꾸면 계정이 갈린다
 
 Primary App ID 를 바꾸면 **기존에 애플로 로그인한 사람들의 `sub` 이 전부 달라집니다.** 사용자가 있는 서비스에서는 계정이 통째로 끊기는 변경입니다.
 
-우리는 괜찮습니다 — **애플로 로그인한 사람이 0명**입니다.
+이 장에는 원래 반대로 적혀 있었습니다. 애플로 로그인한 사람이 0명이라 바꿔도 된다는 내용이었습니다. **지금은 아닙니다.** 운영에서 애플 로그인이 동작하고, 2026-09-18 앱스토어 심사 제출 때 실제로 썼습니다([#316](https://github.com/sanghyunbang/pawloop/issues/316)).
 
-- Services ID 를 만든 적이 없다 → 로그인 경로가 열린 적이 없다
-- staging 의 `backend/.env` 에 `APPLE_*` 를 일부러 비워 뒀다 → 앱이 `apple_not_configured` 를 받는다
-- prod 는 아직 없다
+그래서 키나 Services ID 의 Primary App ID 가 `app.pawloop` 이 아니더라도 **바로 바꾸지 않습니다.** 바꾸기 전에 둘을 합니다.
 
-**지금이 바꾸는 값이 가장 싼 때입니다.** 스토어에 올라간 뒤에는 못 합니다.
+1. 운영 DB 에서 애플로 가입한 계정이 몇 개인지 셉니다.
+2. 그 사람들의 계정이 끊기는 것을 받아들일지 [결정 기록](../adr/README.md)으로 남깁니다.
 
 ---
 
-## 애플 쪽 남은 일
+## 지금 상태
 
-- [x] App ID `app.pawloop` (2026-09-14 생성돼 있었음)
-- [x] Sign in with Apple 키 `.p8` 발급
-- [x] APNs 키 발급 — `Team Scoped (All topics)` 이라 패키지명과 무관, **손댈 것 없음**
-- [ ] **키의 Primary App ID 를 `app.pawloop` 으로** ← 지금 하는 것
-- [ ] App ID `app.pawloop` 에 **Sign in with Apple capability** 가 켜져 있는지 확인
-- [ ] 옛 App ID 의 Description 을 구분되게 (식별자는 못 바꾸지만 이름표는 바꾼다)
-- [ ] **Services ID `app.pawloop.signin`** — 도메인 + HTTPS 서버 뒤 ([#609](https://github.com/sanghyunbang/pawloop/issues/609))
-- [ ] **도메인 소유 확인** — 애플이 주는 파일을 `https://api.pawloop.app/.well-known/apple-developer-domain-association.txt` 로 서버가 내보내야 한다
-- [ ] (나중) APNs 키를 Firebase 콘솔에 올린다 — iOS 푸시. 앱에 FCM 이 붙은 뒤 ([#83](https://github.com/sanghyunbang/pawloop/issues/83))
-
-마지막 셋이 **서버가 떠야 되는 것**입니다. 그래서 [#609](https://github.com/sanghyunbang/pawloop/issues/609)(prod)가 애플 로그인의 전제입니다.
+애플 쪽 설정이 지금 어떤 상태인지는 [외부 콘솔 설정 3장](external-consoles.md#3-apple) 한 곳에 모았습니다. 같은 목록을 여러 문서에 두면 한쪽이 낡기 때문입니다([#911](https://github.com/sanghyunbang/pawloop/issues/911)).
