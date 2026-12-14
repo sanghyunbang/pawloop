@@ -330,6 +330,19 @@ tasks.named('test') {
     inputs.files(fileTree(dir: file('../scripts'), include: '**/*.sh'))
             .withPropertyName('opsScripts')
             .withPathSensitivity(PathSensitivity.RELATIVE)
+    // DocsHaveNoLocalPathsTest 는 docs/ 의 마크다운을 전부 읽는다. 위의 선언들은 docs/ 의
+    // 일부만 덮어서, 선언 밖 문서(예: docs/operations/)만 고치면 test 가 UP-TO-DATE 로
+    // 건너뛰었다 — 로컬 경로를 심어도 초록불이었다(#908, 2026-12-14 실측). CI 도 빌드
+    // 캐시를 되살려 쓰므로 같은 일이 FROM-CACHE 로 일어난다. 그래서 docs/ 전체를 입력으로
+    // 둔다. 위의 좁은 선언들은 어느 테스트가 무엇을 읽는지 적어 둔 것이라 그대로 둔다.
+    inputs.files(fileTree(dir: file('../docs'), include: '**/*'))
+            .withPropertyName('allDocs')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    // BackendCiWatchesTestInputsTest 가 읽는 CI 설정. 위에 선언한 backend/ 바깥 경로가
+    // 서버 잡의 경로 필터에 모두 있는지 대조한다(#908).
+    inputs.file(file('../.github/workflows/ci.yml'))
+            .withPropertyName('ciWorkflow')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
 
     // 테스트는 'test' 프로파일로 돈다 → src/test/resources/application-test.properties.
     // 이게 없으면 jwt.secret 등 기본값 없는 플레이스홀더 10개가 해결되지 않아
