@@ -1,4 +1,4 @@
-# 외부 API 키·승인 목록 — 공공데이터 여덟 전부 승인 (남은 것은 Apple · 푸시 · 신고 · 스토어)
+# 외부 API 키·승인 목록 — 공공데이터 여덟 전부 승인 (남은 것은 아이폰 푸시 · 신고 · 스토어)
 
 > 2026-12-10 에 깃헙 이슈 [#393](https://github.com/sanghyunbang/pawloop/issues/393) 에서 옮겨 왔습니다([#894](https://github.com/sanghyunbang/pawloop/issues/894)). 이제 이 파일이 정본입니다.
 
@@ -66,17 +66,17 @@
 
 ---
 
-## 3. iOS 를 낼 때 — Apple ([#316](https://github.com/sanghyunbang/pawloop/issues/316) · [#83](https://github.com/sanghyunbang/pawloop/issues/83))
+## 3. Apple — 로그인은 운영에서 동작 ([#316](https://github.com/sanghyunbang/pawloop/issues/316) · [#822](https://github.com/sanghyunbang/pawloop/issues/822))
 
-안드로이드만 낼 계획이면 **지금은 손댈 것이 없습니다**(2026-09-06 결정). 아래는 iOS 를 내기로 하는 날의 일입니다.
+iOS 는 2026-09-18 에 앱스토어 심사에 냈고, 그때 운영에서 애플 로그인을 실제로 썼습니다([#316](https://github.com/sanghyunbang/pawloop/issues/316)). 콘솔의 세부 상태는 [외부 콘솔 설정 3장](external-consoles.md#3-apple)에 있습니다.
 
-- [ ] **사람 손** — Apple Developer Program 등록 (USD 99/년). 아래 둘이 같은 계정을 씁니다.
-- [ ] **사람 손** — Sign in with Apple 키 넷: App ID · Services ID(`APPLE_CLIENT_ID`) · Key(`APPLE_KEY_ID` + `.p8` → `APPLE_PRIVATE_KEY`) · Team ID(`APPLE_TEAM_ID`) → 클릭 단위 절차는 **[#316](https://github.com/sanghyunbang/pawloop/issues/316)**
-- [ ] **사람 손** — APNs 키(`.p8`) — 푸시 알림용, **[#83](https://github.com/sanghyunbang/pawloop/issues/83)**
+- [x] **사람 손** — Apple Developer Program 등록 (USD 99/년). 아래 둘이 같은 계정을 씁니다. — 앱스토어 심사 제출에 썼습니다
+- [x] **사람 손** — Sign in with Apple 키 넷: App ID · Services ID(`APPLE_CLIENT_ID`) · Key(`APPLE_KEY_ID` + `.p8` → `APPLE_PRIVATE_KEY`) · Team ID(`APPLE_TEAM_ID`) — 운영에서 로그인이 됩니다. 클릭 단위 절차는 **[#316](https://github.com/sanghyunbang/pawloop/issues/316)**
+- [x] **사람 손** — APNs 키(`.p8`) 발급 — 푸시 알림용. Firebase 에 올리는 일은 **[#822](https://github.com/sanghyunbang/pawloop/issues/822)**
 
 > **`.p8` 파일 내용은 서버의 `backend/.env` 에만** 넣습니다. 채팅으로도, 이슈로도 보내지 마십시오.
 
-지금 비어 있어도 안전합니다 — 서버는 뜨고, 카카오·구글은 그대로이며, Apple 버튼은 iOS 에서만 보이고 눌러도 `error=apple_not_configured` 로 돌아옵니다. 안드로이드 빌드에는 버튼이 없습니다.
+서버의 키 셋(`APPLE_TEAM_ID` · `APPLE_KEY_ID` · `APPLE_PRIVATE_KEY`) 가운데 하나라도 비면: 서버는 뜨고 카카오·구글은 그대로입니다. Apple 버튼은 어느 플랫폼에서나 보이지만([#544](https://github.com/sanghyunbang/pawloop/issues/544)), 눌러도 `error=apple_not_configured` 로 돌아옵니다(`AppleSignInProperties`).
 
 ---
 

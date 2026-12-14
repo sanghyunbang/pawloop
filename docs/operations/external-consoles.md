@@ -82,7 +82,7 @@ flowchart LR
 | | 무엇의 신분 | 우리 것 |
 |:---|:---|:---|
 | **App ID** | **앱**. 번들 ID 와 같다 | `app.pawloop` ✅ (2026-09-14 생성) |
-| **Services ID** | **앱이 아닌 것** — 웹사이트·서버 | `app.pawloop.signin` ⬜ 아직 |
+| **Services ID** | **앱이 아닌 것** — 웹사이트·서버 | 있음 ✅ — 운영 로그인에 쓰는 중([#316](https://github.com/sanghyunbang/pawloop/issues/316)). 식별자가 `app.pawloop.signin` 인지는 확인 필요 |
 
 애플 로그인은 두 갈래입니다.
 
@@ -104,16 +104,24 @@ Services ID 와 Key 는 각각 어느 App ID 에 속하는지 적습니다.
 | 키 | 용도 | 상태 |
 |:---|:---|:---|
 | `Pawloop APNs` | iOS 푸시 | **손댈 것 없음** — `Team Scoped (All topics)` 이라 패키지명과 무관하다 |
-| `Pawloop Sign in with Apple` | 로그인 | Primary App ID 가 **옛 식별자**로 되어 있어 `app.pawloop` 으로 맞춘다 |
+| `Pawloop Sign in with Apple` | 로그인 | 운영 로그인에 쓰는 중. Primary App ID 는 예전에 **옛 식별자**였고, 지금 값은 확인 필요. 옛 식별자여도 **바로 바꾸지 않는다** — [애플 로그인의 구성 요소 6장](apple-sign-in.md#6-이제는-바꾸면-계정이-갈린다) |
 
 `.p8` 은 **한 번만** 받을 수 있습니다. 키 상세 화면의 **Download 가 회색**인 것이 그 증거입니다. 잃으면 Revoke 하고 새로 만들어야 합니다.
 
-### 남은 것
+### 지금 상태
 
-- [ ] Sign in with Apple 키의 Primary App ID 를 `app.pawloop` 으로
-- [ ] 옛 App ID 의 Description 을 구분되게 바꾸기 (식별자는 못 바꾸지만 이름표는 바꾼다)
-- [ ] **Services ID `app.pawloop.signin`** — 도메인·HTTPS 서버 뒤 ([#609](https://github.com/sanghyunbang/pawloop/issues/609))
-- [ ] 도메인 소유 확인 — 애플이 주는 파일을 `/.well-known/apple-developer-domain-association.txt` 로 서버가 내보내야 한다
+2026-12-14 에 저장소와 이슈 기록으로 다시 맞췄습니다([#911](https://github.com/sanghyunbang/pawloop/issues/911)). 애플 로그인은 운영에서 동작하고, 2026-09-18 앱스토어 심사 제출 때 실제로 썼습니다([#316](https://github.com/sanghyunbang/pawloop/issues/316)). 체크한 칸은 이 근거로 확인한 것입니다. 빈 칸은 애플 개발자 사이트에서만 보여서 아직 확인하지 못한 것이고, 칸마다 보는 곳을 적었습니다.
+
+- [x] App ID `app.pawloop` (2026-09-14 생성돼 있었음)
+- [x] Sign in with Apple 키 `.p8` 발급
+- [x] APNs 키 발급 — `Team Scoped (All topics)` 이라 패키지명과 무관, 손댈 것 없음
+- [x] **Services ID** — 우리 로그인은 웹 방식이라 Services ID 가 없으면 열리지 않습니다. 운영에서 로그인이 되니 있습니다
+- [ ] Services ID 의 식별자가 `app.pawloop.signin` 인지 — Identifiers 화면 오른쪽 위 목록을 Services IDs 로 바꿔서 봅니다
+- [ ] 키와 Services ID 의 Primary App ID 가 `app.pawloop` 인지 — Keys → `Pawloop Sign in with Apple` 화면, 그리고 Services ID 화면의 Sign In with Apple 옆 Configure. 옛 식별자로 되어 있어도 **바로 바꾸지 않습니다**([6장](apple-sign-in.md#6-이제는-바꾸면-계정이-갈린다))
+- [ ] App ID `app.pawloop` 에 Sign in with Apple 이 켜져 있는지 — Identifiers → `app.pawloop` 의 Capabilities
+- [ ] 옛 App ID 의 Description 을 구분되게 바꾸기 (식별자는 못 바꾸지만 이름표는 바꾼다) — Identifiers 목록의 이름 칸
+- [ ] 도메인 소유 확인 — 서버는 `/.well-known/apple-developer-domain-association.txt` 를 내보내지 않습니다(`backend/Caddyfile` 에 자리만 있습니다). 그런데도 운영에서 로그인이 됩니다. 애플 쪽에서 이 도메인이 어떤 상태로 보이는지 — Services ID 의 Configure 화면
+- [ ] APNs 키를 Firebase 콘솔에 올리기 — 아이폰 푸시, [#822](https://github.com/sanghyunbang/pawloop/issues/822)
 
 ## 4. 구글 OAuth ⬜ — 도메인 뒤
 
