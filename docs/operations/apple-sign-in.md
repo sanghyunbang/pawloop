@@ -107,38 +107,27 @@ sequenceDiagram
 
 애플 로그인 화면과 사용자의 Apple ID 설정에 **그 앱의 아이콘·이름·약관·개인정보처리방침**이 뜹니다. 기준이 옛 식별자면 사용자는 **`heattrip`** 의 정보를 보게 됩니다.
 
-### (나) 사용자 ID(`sub`)를 공유하는 그룹의 기준
+### (나) 동의를 한 번만 받을 앱 묶음
 
-애플은 사람마다 고유 ID 를 주는데, 그 값이 **모든 앱에서 같지 않습니다.**
+Primary App ID 아래로 다른 App ID 를 묶으면, 사용자는 묶음 전체에 대해 **동의를 한 번만** 합니다([애플 도움말](https://developer.apple.com/help/account/capabilities/group-apps-for-sign-in-with-apple)). 묶지 않은 앱은 처음 로그인할 때 동의 화면을 따로 봅니다([834970](https://developer.apple.com/forums/thread/834970)).
 
-```mermaid
-flowchart TD
-    U["같은 사람 한 명"]
-    U --> G1["그룹 A<br/>기준: 옛 식별자"]
-    U --> G2["그룹 B<br/>기준: app.pawloop"]
-    G1 --> S1["sub = 001234.abcd…"]
-    G2 --> S2["sub = 009876.wxyz…"]
-    S1 --> D["우리 DB"]
-    S2 --> D
-    D --> R["<b>계정이 둘 생긴다</b>"]
+**사용자 ID(`sub`)는 묶음이 정하지 않습니다.** 애플 기술 지원은 같은 개발자 팀의 모든 앱과 서비스가 같은 사용자 ID 와 같은 가려진 이메일(나의 이메일 가리기로 만든 주소)을 받는다고 답했습니다. 묶지 않은 앱이라도 같은 팀이면 같습니다([포럼 762023](https://developer.apple.com/forums/thread/762023) · [767711](https://developer.apple.com/forums/thread/767711) · [834970](https://developer.apple.com/forums/thread/834970)). 우리 서버는 `sub` 으로 "누구인지" 를 판단하니, 같은 팀 안에서는 묶음이 달라도 같은 사람으로 들어옵니다.
 
-    style R fill:#ffebee,stroke:#c62828,stroke-width:3px
-```
+> 이 절에는 예전에 "묶음이 다르면 같은 사람에게 다른 `sub` 을 준다 → 계정이 둘 생긴다" 는 그림이 있었습니다. 위 답변과 맞지 않아 2026-12-15 에 지웠습니다([#913](https://github.com/sanghyunbang/pawloop/issues/913)).
 
-우리 서버는 `sub` 으로 "누구인지" 를 판단합니다. 기준이 다르면 **같은 사람이 다른 사람으로 들어옵니다.**
+지금 키와 Services ID 는 둘 다 **`app.pawloop`** 에 묶여 있습니다(2026-12-15 콘솔에서 확인). 앱이 실제로 나갈 번들 ID 입니다.
 
-그래서 **키와 Services ID 의 Primary App ID 가 같아야** 하고, 그 값은 앱이 실제로 나갈 번들 ID(**`app.pawloop`**)여야 합니다.
+## 6. Primary App ID 를 바꾸면
 
-## 6. 이제는 바꾸면 계정이 갈린다
+**지금은 바꿀 일이 없습니다.** 키와 Services ID 가 둘 다 `app.pawloop` 입니다(2026-12-15).
 
-Primary App ID 를 바꾸면 **기존에 애플로 로그인한 사람들의 `sub` 이 전부 달라집니다.** 사용자가 있는 서비스에서는 계정이 통째로 끊기는 변경입니다.
+바꿔야 할 일이 생기면 이렇게 봅니다.
 
-이 장에는 원래 반대로 적혀 있었습니다. 애플로 로그인한 사람이 0명이라 바꿔도 된다는 내용이었습니다. **지금은 아닙니다.** 운영에서 애플 로그인이 동작하고, 2026-09-18 앱스토어 심사 제출 때 실제로 썼습니다([#316](https://github.com/sanghyunbang/pawloop/issues/316)).
+- **바뀌는 것** — 애플 로그인 화면에 보이는 앱과 동의 화면입니다. 묶음이 바뀌면 사용자가 동의 화면을 한 번 더 볼 수 있습니다
+- **바뀌지 않을 것** — 사용자 ID(`sub`)입니다. 애플 기술 지원 답변대로라면 같은 팀 안에서는 같습니다(5장 (나)). 그러면 계정은 갈리지 않습니다
+- **확인되지 않은 것** — "Primary App ID 를 바꾼 뒤에도 `sub` 이 같다" 를 그대로 적은 애플 문서는 없습니다. 그래서 바꾸기 전에 시험 계정 하나로, 바꾸기 전과 뒤의 `sub` 을 비교합니다
 
-그래서 키나 Services ID 의 Primary App ID 가 `app.pawloop` 이 아니더라도 **바로 바꾸지 않습니다.** 바꾸기 전에 둘을 합니다.
-
-1. 운영 DB 에서 애플로 가입한 계정이 몇 개인지 셉니다.
-2. 그 사람들의 계정이 끊기는 것을 받아들일지 [결정 기록](../adr/README.md)으로 남깁니다.
+이 장은 두 번 고쳐졌습니다. 처음에는 "애플로 로그인한 사람이 0명이라 지금 바꿔도 안전하다" 였고, [#911](https://github.com/sanghyunbang/pawloop/issues/911) 에서 "이제는 바꾸면 계정이 갈린다" 로 바뀌었습니다. 둘 다 "묶음이 다르면 `sub` 이 다르다" 는 전제를 깔고 있었습니다. 그 전제가 애플 답변과 맞지 않아 2026-12-15 에 지금 내용으로 고쳤습니다([#913](https://github.com/sanghyunbang/pawloop/issues/913)).
 
 ---
 
