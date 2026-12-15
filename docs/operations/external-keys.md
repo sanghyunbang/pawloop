@@ -1,4 +1,4 @@
-# 외부 API 키·승인 목록 — 공공데이터 여덟 전부 승인 (남은 것은 아이폰 푸시 · 신고 · 스토어)
+# 외부 API 키·승인 목록 — 공공데이터 여덟 전부 승인 (남은 것은 아이폰 푸시 키 · Google Play 계정)
 
 > 2026-12-10 에 깃헙 이슈 [#393](https://github.com/sanghyunbang/pawloop/issues/393) 에서 옮겨 왔습니다([#894](https://github.com/sanghyunbang/pawloop/issues/894)). 이제 이 파일이 정본입니다.
 
@@ -12,10 +12,14 @@
 | | 받은 것 | 남은 것 |
 |:---|---:|---:|
 | 공공데이터포털 | **8** | 0 |
-| 로그인·지도·저장소 | **4** | 4 |
-| 신고·계정 | 0 | 2 |
+| 로그인·지도·저장소·경로·푸시 | **7** | 1 |
+| 스토어 계정 | **2** | 1 |
 
-**지금 앱이 기대고 있는 것은 전부 살아 있습니다.** 남은 것은 앞으로 열 기능(미세먼지·푸시·iOS·코스 공유)에 필요한 것들입니다.
+- 로그인·지도·저장소·경로·푸시의 일곱: 카카오 · 구글 · 애플 로그인 · 네이버 지도 · AWS · OpenRouteService · Firebase(안드로이드 푸시). 남은 하나는 아이폰 푸시에 쓸 `Production` APNs 키입니다(3장 · 4장)
+- 스토어 계정의 둘: 원스토어 · Apple Developer Program. 남은 하나는 Google Play 입니다(6장)
+- 위치기반서비스사업 신고는 세지 않았습니다. 지금은 하지 않기로 했습니다(5장 · [#200](https://github.com/sanghyunbang/pawloop/issues/200))
+
+**지금 앱이 기대고 있는 것은 전부 살아 있습니다.** 2026-12-15 에 이 표를 다시 셌습니다([#915](https://github.com/sanghyunbang/pawloop/issues/915)).
 
 ---
 
@@ -80,23 +84,22 @@ iOS 는 2026-09-18 에 앱스토어 심사에 냈고, 그때 운영에서 애플
 
 ---
 
-## 4. 푸시를 켤 때 — Firebase ([#83](https://github.com/sanghyunbang/pawloop/issues/83))
+## 4. 푸시 — Firebase: 안드로이드는 운영에서 동작 ([#83](https://github.com/sanghyunbang/pawloop/issues/83) · [#822](https://github.com/sanghyunbang/pawloop/issues/822))
 
-저장소에 푸시가 **0** 입니다. `google-services.json` 도, firebase 의존성도, 발송 코드도 없습니다.
+안드로이드 푸시는 2026-09-21 에 운영에서 실기기 도착까지 확인했습니다([#83](https://github.com/sanghyunbang/pawloop/issues/83)). 앱의 Firebase 설정과 서버 쪽은 [외부 콘솔 설정 2장](external-consoles.md#2-firebase--푸시-안드로이드는-운영에서-동작-아이폰은-아직)에 있습니다.
 
-- [ ] **사람 손** — Firebase 프로젝트를 만들고 안드로이드 앱(`app.pawloop`)을 등록해 `google-services.json` 받기
+- [x] **사람 손** — Firebase 프로젝트를 만들고 안드로이드 앱(`app.pawloop`)을 등록해 `google-services.json` 받기 — 앱에 들어 있고(gitignore), 서버에는 서비스 계정 JSON 이 있습니다
 - [ ] **사람 손** — iOS 를 낼 때 `GoogleService-Info.plist` 와 APNs `.p8`(3번의 키는 `Sandbox` 전용이라, 앱스토어 앱에 쓸 `Production` 키가 따로 필요합니다 — [#822](https://github.com/sanghyunbang/pawloop/issues/822))
 
 저녁 산책 알림([#341](https://github.com/sanghyunbang/pawloop/issues/341))은 **푸시가 아닙니다** — 기기 안에서 예약하는 알림이라 Firebase 없이 이미 돕니다. 푸시가 필요한 것은 "앱이 꺼져 있을 때 가족의 채팅·케어 기록을 알리는 것" 입니다.
 
 ---
 
-## 5. 키가 아니라 신고 — 이것이 제일 큽니다 ([#200](https://github.com/sanghyunbang/pawloop/issues/200) · [#235](https://github.com/sanghyunbang/pawloop/issues/235))
+## 5. 키가 아니라 신고 — 지금은 하지 않습니다 ([#200](https://github.com/sanghyunbang/pawloop/issues/200) · [#235](https://github.com/sanghyunbang/pawloop/issues/235))
 
-- [ ] **사람 손** — 사업자등록
-- [ ] **사람 손** — 위치기반서비스사업 신고 (위치정보법 제9조, 방송통신위원회)
+**2026-09-14 에 사업자등록도 위치기반서비스사업 신고(위치정보법 제9조, 방송통신위원회)도 지금은 하지 않기로 했습니다**([#200](https://github.com/sanghyunbang/pawloop/issues/200)). 지금 빌드는 좌표를 서버로 보내지 않아 신고 대상이 아니고, 스토어와 로그인도 사업자 없이 됩니다.
 
-**이 둘이 끝나야 켜지는 기능들이 있습니다.** 지금은 좌표가 기기 밖으로 한 걸음도 안 나가는 A안([#235](https://github.com/sanghyunbang/pawloop/issues/235))이고, 그래서:
+**다만 이 둘이 끝나야 켜지는 기능들이 있습니다.** 지금은 좌표가 기기 밖으로 한 걸음도 안 나가는 A안([#235](https://github.com/sanghyunbang/pawloop/issues/235))이고, 그래서:
 
 | 지금 꺼져 있는 것 | 왜 |
 |:---|:---|
@@ -110,7 +113,9 @@ iOS 는 2026-09-18 에 앱스토어 심사에 냈고, 그때 운영에서 애플
 
 ## 6. 스토어 계정
 
-- [ ] **사람 손** — Google Play 개발자 계정 (일회 USD 25). 공모전 제출이 스토어 배포를 요구하면 필요합니다.
+- [x] **원스토어 개발자** — 있습니다. 2.0.0 을 내고 있습니다([출시 기록](../release/release-log.md))
+- [x] **Apple Developer Program** — 있습니다(3장)
+- [ ] **사람 손** — Google Play 개발자 계정 (일회 USD 25) — 아직 없습니다. **안드로이드는 당분간 원스토어로만 내고, 플레이는 iOS 다음에 합니다**(2026-12-15 결정). 개인 계정이면 프로덕션에 내기 전에 비공개 테스트를 거쳐야 한다고 2026-09 에 적어 두었습니다([#200](https://github.com/sanghyunbang/pawloop/issues/200)). 플레이를 시작할 때 구글 안내를 다시 확인합니다
 
 ---
 

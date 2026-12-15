@@ -44,7 +44,7 @@ flowchart LR
 
 이 Client ID 는 **비밀이 아닙니다** — APK 안에 실려 나가고, 보호 장치는 "등록된 패키지명에서만 통한다" 입니다.
 
-## 2. Firebase — 푸시 (등록만)
+## 2. Firebase — 푸시: 안드로이드는 운영에서 동작, 아이폰은 아직
 
 **경로**: console.firebase.google.com → 새 프로젝트 → 앱 추가
 
@@ -54,16 +54,19 @@ flowchart LR
 | iOS 번들 ID | `app.pawloop` |
 | SHA-1 | **비워 둠** — 서버를 거치는 웹 방식 OAuth 라 필요 없음 |
 
-**"Firebase SDK 추가" 단계의 gradle 편집은 하지 않았습니다.** 지금 앱에 Firebase SDK 가 **아예 없습니다** — `pubspec.yaml` 에 `firebase_core`·`firebase_messaging` 이 없고 `com.google.gms.google-services` 플러그인도 없습니다. 그 플러그인만 넣으면 `google-services.json` 을 반드시 요구해서 **빌드가 깨집니다.**
+앱에 Firebase SDK(`firebase_core` · `firebase_messaging`)가 들어 있습니다(2026-09-21, 커밋 `be409855`). `com.google.gms.google-services` 플러그인은 **`google-services.json` 이 있을 때만** 얹습니다(`app/android/app/build.gradle.kts`). 파일이 없으면 푸시 없이 빌드되고 경고만 남습니다. 그래서 릴리스 빌드를 하는 기계에는 이 파일이 있어야 합니다.
 
-### 푸시는 반쪽입니다
+### 지금 상태
 
 | | |
 |:---|:---|
-| 서버 | 준비 끝 — firebase-admin, `/api/push/tokens`, 설정·음소거 |
-| 앱 | **토큰을 만드는 코드가 없음** |
+| 서버 | firebase-admin, `/api/push/tokens`, 설정·음소거 |
+| 안드로이드 | **운영에서 동작** — 2026-09-21 실기기 도착 확인, 운영 지표 sent 0→2([#83](https://github.com/sanghyunbang/pawloop/issues/83)) |
+| 아이폰 | **아직** — 앱에 `GoogleService-Info.plist` 가 없고, APNs 키는 `Sandbox` 전용이다([#822](https://github.com/sanghyunbang/pawloop/issues/822) · 아래 3장 키 표) |
 
-앱의 `walk_reminder.dart`·`weekly_report_reminder.dart` 는 기기 안에서 예약하는 로컬 알림이고, 그 파일들이 스스로 *"서버가 보내는 알림([#83](https://github.com/sanghyunbang/pawloop/issues/83), FCM)과 아무 관계가 없다"* 고 적어 두고 있습니다. **지금 Firebase 를 만들어도 푸시는 안 갑니다.** → [#83](https://github.com/sanghyunbang/pawloop/issues/83)
+앱의 `walk_reminder.dart`·`weekly_report_reminder.dart` 는 기기 안에서 예약하는 로컬 알림이고, 서버가 보내는 푸시와는 따로 돕니다.
+
+> 이 장에는 예전에 "앱에 Firebase SDK 가 아예 없다 · 지금 Firebase 를 만들어도 푸시는 안 간다" 고 적혀 있었습니다. 2026-09-21 에 앱까지 이어졌고, 2026-12-15 에 이 장을 고쳤습니다([#915](https://github.com/sanghyunbang/pawloop/issues/915)).
 
 ### 파일 셋의 성격이 다릅니다
 
@@ -136,19 +139,29 @@ https://appleid.apple.com/auth/authorize?response_mode=form_post&response_type=c
 
 서버는 `/.well-known/apple-developer-domain-association.txt` 를 내보내지 않습니다(`backend/Caddyfile` 에 자리만 있습니다). 그래도 애플은 위 주소를 받아 줍니다. 예전에 한 번 도메인 확인을 거쳤는지는 기록이 없어 모릅니다.
 
-## 4. 구글 OAuth ⬜ — 도메인 뒤
+## 4. 구글 OAuth ✅ — 운영에서 동작
 
-구글은 **원시 IP 를 리다이렉트 주소로 못 씁니다.** https 도 함께 요구합니다(localhost 만 예외). 그래서 도메인 + HTTPS 가 전제입니다. 확인한 출처는 [#608](https://github.com/sanghyunbang/pawloop/issues/608).
+구글은 **원시 IP 를 리다이렉트 주소로 못 씁니다.** https 도 함께 요구합니다(localhost 만 예외). 그래서 도메인과 HTTPS 를 먼저 만들었습니다([#608](https://github.com/sanghyunbang/pawloop/issues/608) · [#609](https://github.com/sanghyunbang/pawloop/issues/609)).
 
 리다이렉트: `https://api.pawloop.app/login/oauth2/code/google`
 
-## 5. 카카오 ⬜ — 도메인 뒤
+2026-09-17 에 운영에서 실기기로 구글 동의까지 가고, 서버가 로그인을 성공으로 처리하는 것을 봤습니다(PR [#651](https://github.com/sanghyunbang/pawloop/pull/651)).
+
+- [ ] **확인 필요** — 동의 화면의 게시 상태가 **프로덕션**인지. 테스트 상태면 등록한 테스트 사용자만 로그인됩니다. Google Cloud 콘솔 → API 및 서비스 → OAuth 동의 화면에서 봅니다
+
+## 5. 카카오 ✅ — 운영에서 동작
 
 리다이렉트: `https://api.pawloop.app/login/oauth2/code/kakao`
 
 카카오는 http 도 받지만 우리는 https 로 통일합니다.
 
-## 6. Google Play Console ⬜ — 서명된 릴리스 빌드 뒤
+2026-09-17 에 운영에서 실기기로 카카오 로그인을 했고, 서버가 정상 처리해 콜백이 앱에 도착했습니다([#655](https://github.com/sanghyunbang/pawloop/issues/655)).
+
+- [ ] **확인 필요** — 동의 화면의 앱 아이콘과 회사 이름. 그날 옛 아이콘과 철자가 틀린 회사 이름이 보였습니다([#655](https://github.com/sanghyunbang/pawloop/issues/655)). 카카오 개발자 콘솔 → 내 애플리케이션 → 앱 설정 → 일반에서 고칩니다. 지금 고쳐져 있는지는 확인하지 못했습니다
+
+## 6. Google Play Console ⬜ — 계정도 앱도 아직 없음
+
+서명된 릴리스 빌드는 이제 있습니다. 같은 업로드 키로 서명한 빌드를 원스토어에 내고 있습니다([출시 기록](../release/release-log.md)). 플레이에는 아직 개발자 계정도 앱도 없습니다. **안드로이드는 당분간 원스토어로만 내고, 플레이는 iOS 다음에 합니다**(2026-12-15 결정).
 
 **첫 업로드 때 패키지명이 고정됩니다.** 그 뒤에는 못 바꿉니다 — [#597](https://github.com/sanghyunbang/pawloop/issues/597) 을 먼저 끝낸 이유입니다.
 
