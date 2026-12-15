@@ -77,6 +77,7 @@
 |---|---|
 | **블루/그린** | 운영 서버의 앱을 두 벌(`app-blue` · `app-green`)로 두고, 배포 때 새 쪽을 띄워 확인한 뒤 갈아 끼우는 방식 |
 | **스테이징** | 운영과 같은 크기의 시험 서버. 부하 테스트에 쓰고 평소에는 꺼 둡니다 |
+| **APNs 환경** | 애플 푸시 서버의 두 갈래. `Sandbox`(시험용)는 개발용 서명으로 Xcode 에서 깐 앱이, `Production`(배포용)은 TestFlight · 앱스토어로 받은 앱이 씁니다([애플 문서](https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment)). 푸시 키는 둘 중 한쪽에만 쓰게 묶을 수 있고, 애플 개발자 사이트 Keys 목록의 APNS ENVIRONMENT 칸에 보입니다([애플 문서](https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns)) |
 | **AT · RT** | 접근 토큰 · 갱신 토큰. AT 는 API 를 부를 때, RT 는 AT 가 만료됐을 때 새 AT 를 받을 때 씁니다. RT 는 서버의 `refresh_token` 표에 남습니다 |
 | **세션 만료** | AT 가 거부되고 RT 로도 새 AT 를 받지 못해, 앱이 기기의 토큰을 지우고 로그인 화면을 띄우는 것 |
 | **이메일 로그인** | 개발 · QA 전용입니다. 정식 로그인은 소셜뿐입니다 (ADR-0022) |

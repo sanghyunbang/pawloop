@@ -72,7 +72,7 @@ iOS 는 2026-09-18 에 앱스토어 심사에 냈고, 그때 운영에서 애플
 
 - [x] **사람 손** — Apple Developer Program 등록 (USD 99/년). 아래 둘이 같은 계정을 씁니다. — 앱스토어 심사 제출에 썼습니다
 - [x] **사람 손** — Sign in with Apple 키 넷: App ID · Services ID(`APPLE_CLIENT_ID`) · Key(`APPLE_KEY_ID` + `.p8` → `APPLE_PRIVATE_KEY`) · Team ID(`APPLE_TEAM_ID`) — 운영에서 로그인이 됩니다. 클릭 단위 절차는 **[#316](https://github.com/sanghyunbang/pawloop/issues/316)**
-- [x] **사람 손** — APNs 키(`.p8`) 발급 — 푸시 알림용. Firebase 에 올리는 일은 **[#822](https://github.com/sanghyunbang/pawloop/issues/822)**
+- [x] **사람 손** — APNs 키(`.p8`) 발급 — 푸시 알림용. 다만 [APNs 환경](../domain/glossary.md#운영)이 `Sandbox` 하나뿐이라 앱스토어 앱에는 쓸 수 없습니다([외부 콘솔 설정 3장](external-consoles.md#3-apple)). `Production` 키를 만들어 Firebase 에 올리는 일은 **[#822](https://github.com/sanghyunbang/pawloop/issues/822)**
 
 > **`.p8` 파일 내용은 서버의 `backend/.env` 에만** 넣습니다. 채팅으로도, 이슈로도 보내지 마십시오.
 
@@ -85,7 +85,7 @@ iOS 는 2026-09-18 에 앱스토어 심사에 냈고, 그때 운영에서 애플
 저장소에 푸시가 **0** 입니다. `google-services.json` 도, firebase 의존성도, 발송 코드도 없습니다.
 
 - [ ] **사람 손** — Firebase 프로젝트를 만들고 안드로이드 앱(`app.pawloop`)을 등록해 `google-services.json` 받기
-- [ ] **사람 손** — iOS 를 낼 때 `GoogleService-Info.plist` 와 APNs `.p8`(3번과 같은 것)
+- [ ] **사람 손** — iOS 를 낼 때 `GoogleService-Info.plist` 와 APNs `.p8`(3번의 키는 `Sandbox` 전용이라, 앱스토어 앱에 쓸 `Production` 키가 따로 필요합니다 — [#822](https://github.com/sanghyunbang/pawloop/issues/822))
 
 저녁 산책 알림([#341](https://github.com/sanghyunbang/pawloop/issues/341))은 **푸시가 아닙니다** — 기기 안에서 예약하는 알림이라 Firebase 없이 이미 돕니다. 푸시가 필요한 것은 "앱이 꺼져 있을 때 가족의 채팅·케어 기록을 알리는 것" 입니다.
 

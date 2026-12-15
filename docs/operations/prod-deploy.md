@@ -270,7 +270,7 @@ sudo grep -c BUILDX_VERSION /var/lib/cloud/instance/user-data.txt   # 내 수정
 | 카카오 | `https://api.pawloop.app/login/oauth2/code/kakao` |
 | 애플 (Services ID) | `https://api.pawloop.app/login/oauth2/code/apple` |
 
-애플은 **도메인 소유 확인**이 추가로 필요합니다 — 애플이 주는 파일을 서버가 내보내야 합니다([애플 로그인의 구성 요소](apple-sign-in.md)).
+애플은 **도메인 소유 확인**이 추가로 필요하다고 여기 적었었습니다. 2026-12-15 에 확인해 보니, 서버가 그 파일을 내보내지 않는데도 애플은 우리 돌아올 주소를 받아 줍니다. 예전에 한 번 확인을 거쳤는지는 기록이 없어 모릅니다([외부 콘솔 설정 3장](external-consoles.md#3-apple)).
 
 그다음 앱을 그 주소로 빌드해 실기기에서 걸어 봅니다.
 

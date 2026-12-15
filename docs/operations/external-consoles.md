@@ -82,7 +82,7 @@ flowchart LR
 | | 무엇의 신분 | 우리 것 |
 |:---|:---|:---|
 | **App ID** | **앱**. 번들 ID 와 같다 | `app.pawloop` ✅ (2026-09-14 생성) |
-| **Services ID** | **앱이 아닌 것** — 웹사이트·서버 | 있음 ✅ — 운영 로그인에 쓰는 중([#316](https://github.com/sanghyunbang/pawloop/issues/316)). 식별자가 `app.pawloop.signin` 인지는 확인 필요 |
+| **Services ID** | **앱이 아닌 것** — 웹사이트·서버 | `app.pawloop.signin` ✅ (이름 `Pawloop Sign in`) — 운영 로그인에 쓰는 중([#316](https://github.com/sanghyunbang/pawloop/issues/316)) |
 
 애플 로그인은 두 갈래입니다.
 
@@ -95,33 +95,46 @@ flowchart LR
 
 ### Primary App ID — "같은 앱 소속" 이라는 표시
 
-Services ID 와 Key 는 각각 어느 App ID 에 속하는지 적습니다.
+Services ID 와 Key 는 각각 어느 App ID 에 속하는지 적습니다. 지금은 둘 다 **`app.pawloop`** 입니다(2026-12-15 콘솔에서 확인).
 
-**왜 중요한가.** 애플은 사용자마다 고유 ID(`sub`)를 주는데 **앱 그룹이 다르면 같은 사람에게 다른 ID 를 줍니다.** 그룹이 어긋나면 앱에서 로그인한 사람과 웹에서 로그인한 사람이 **다른 사람**으로 보이고, DB 에 계정이 둘 생깁니다.
+**무엇을 정하나.** 애플 로그인 화면과 사용자의 Apple ID 설정에 어느 앱이 보이는지, 그리고 동의를 한 번만 받을 앱 묶음입니다. 사용자 ID(`sub`)는 정하지 않습니다. 애플 기술 지원은 같은 개발자 팀의 모든 앱과 서비스가 같은 사용자 ID 를 받는다고 답했습니다. 자세히는 [애플 로그인의 구성 요소 5장](apple-sign-in.md#5-primary-app-id-는-무엇을-하나).
+
+> 이 자리에는 예전에 "앱 그룹이 다르면 같은 사람에게 다른 ID 를 준다" 고 적혀 있었습니다. 애플 답변과 맞지 않아 2026-12-15 에 고쳤습니다([#913](https://github.com/sanghyunbang/pawloop/issues/913)).
 
 ### 키 둘
 
 | 키 | 용도 | 상태 |
 |:---|:---|:---|
-| `Pawloop APNs` | iOS 푸시 | **손댈 것 없음** — `Team Scoped (All topics)` 이라 패키지명과 무관하다 |
-| `Pawloop Sign in with Apple` | 로그인 | 운영 로그인에 쓰는 중. Primary App ID 는 예전에 **옛 식별자**였고, 지금 값은 확인 필요. 옛 식별자여도 **바로 바꾸지 않는다** — [애플 로그인의 구성 요소 6장](apple-sign-in.md#6-이제는-바꾸면-계정이-갈린다) |
+| `Pawloop APNs` | iOS 푸시 | `Team Scoped (All topics)` 이라 앱 식별자와는 상관없다. 그런데 [APNs 환경](../domain/glossary.md#운영)이 **`Sandbox` 하나뿐**이다. 앱스토어·TestFlight 로 받은 앱은 `Production` 을 쓰므로, 이 키로는 그 앱들에 푸시를 보낼 수 없다 — [#822](https://github.com/sanghyunbang/pawloop/issues/822) |
+| `Pawloop Sign in Mac` | 로그인 | 운영 로그인에 쓰는 중. Primary App ID 는 **`app.pawloop`** (2026-12-15 확인). 이름에 "Mac" 이 들어 있지만 Sign in with Apple 키다 |
 
 `.p8` 은 **한 번만** 받을 수 있습니다. 키 상세 화면의 **Download 가 회색**인 것이 그 증거입니다. 잃으면 Revoke 하고 새로 만들어야 합니다.
 
 ### 지금 상태
 
-2026-12-14 에 저장소와 이슈 기록으로 다시 맞췄습니다([#911](https://github.com/sanghyunbang/pawloop/issues/911)). 애플 로그인은 운영에서 동작하고, 2026-09-18 앱스토어 심사 제출 때 실제로 썼습니다([#316](https://github.com/sanghyunbang/pawloop/issues/316)). 체크한 칸은 이 근거로 확인한 것입니다. 빈 칸은 애플 개발자 사이트에서만 보여서 아직 확인하지 못한 것이고, 칸마다 보는 곳을 적었습니다.
+2026-12-14 에 저장소와 이슈 기록으로 맞췄고([#911](https://github.com/sanghyunbang/pawloop/issues/911)), 2026-12-15 에 애플 개발자 사이트 화면을 보고 애플에도 직접 물어서 남은 칸을 확인했습니다([#913](https://github.com/sanghyunbang/pawloop/issues/913)). 애플 로그인은 운영에서 동작하고, 2026-09-18 앱스토어 심사 제출 때 실제로 썼습니다([#316](https://github.com/sanghyunbang/pawloop/issues/316)). 칸마다 어디서 봤는지 적었습니다.
 
-- [x] App ID `app.pawloop` (2026-09-14 생성돼 있었음)
-- [x] Sign in with Apple 키 `.p8` 발급
-- [x] APNs 키 발급 — `Team Scoped (All topics)` 이라 패키지명과 무관, 손댈 것 없음
-- [x] **Services ID** — 우리 로그인은 웹 방식이라 Services ID 가 없으면 열리지 않습니다. 운영에서 로그인이 되니 있습니다
-- [ ] Services ID 의 식별자가 `app.pawloop.signin` 인지 — Identifiers 화면 오른쪽 위 목록을 Services IDs 로 바꿔서 봅니다
-- [ ] 키와 Services ID 의 Primary App ID 가 `app.pawloop` 인지 — Keys → `Pawloop Sign in with Apple` 화면, 그리고 Services ID 화면의 Sign In with Apple 옆 Configure. 옛 식별자로 되어 있어도 **바로 바꾸지 않습니다**([6장](apple-sign-in.md#6-이제는-바꾸면-계정이-갈린다))
-- [ ] App ID `app.pawloop` 에 Sign in with Apple 이 켜져 있는지 — Identifiers → `app.pawloop` 의 Capabilities
-- [ ] 옛 App ID 의 Description 을 구분되게 바꾸기 (식별자는 못 바꾸지만 이름표는 바꾼다) — Identifiers 목록의 이름 칸
-- [ ] 도메인 소유 확인 — 서버는 `/.well-known/apple-developer-domain-association.txt` 를 내보내지 않습니다(`backend/Caddyfile` 에 자리만 있습니다). 그런데도 운영에서 로그인이 됩니다. 애플 쪽에서 이 도메인이 어떤 상태로 보이는지 — Services ID 의 Configure 화면
-- [ ] APNs 키를 Firebase 콘솔에 올리기 — 아이폰 푸시, [#822](https://github.com/sanghyunbang/pawloop/issues/822)
+- [x] App ID `app.pawloop` (2026-09-14 생성돼 있었음). Sign in with Apple 이 켜져 있고, 스스로 Primary App ID 다 — Identifiers → `app.pawloop` 의 Capabilities
+- [x] 옛 App ID 와 이름으로 구분된다 — Identifiers 목록에서 옛 것은 `Heattrip`, 새 것은 `Pawloop`
+- [x] Sign in with Apple 키 `.p8` 발급 — Keys 의 `Pawloop Sign in Mac`
+- [x] **Services ID** `app.pawloop.signin` — Identifiers 화면 오른쪽 위 목록을 Services IDs 로 바꾸면 보인다
+- [x] 키와 Services ID 의 Primary App ID 가 둘 다 `app.pawloop` — 키는 Keys → `Pawloop Sign in Mac` 의 Enabled Services 줄, Services ID 는 Sign In with Apple 옆 Configure 창
+- [x] 돌아올 주소 `https://api.pawloop.app/login/oauth2/code/apple` 이 등록돼 있다 — 아래 "돌아올 주소 확인하는 법"
+- [x] APNs 키 발급 — 다만 환경이 `Sandbox` 하나뿐이다(위 키 표)
+- [ ] 앱스토어 앱에 푸시할 수 있는 `Production` 키를 Firebase 콘솔에 올리기 — 아이폰 푸시, [#822](https://github.com/sanghyunbang/pawloop/issues/822)
+
+#### 돌아올 주소 확인하는 법
+
+Services ID 의 Configure 창에서 Website URLs 칸이 비어 보였지만, 애플은 우리 돌아올 주소를 받아 줍니다(2026-12-15). 그러니 그 칸만 보고 "등록 안 됨" 으로 판단하지 않습니다. 대신 애플에 직접 묻습니다. 브라우저로 아래 주소를 열고, 로그인은 하지 않고 닫습니다.
+
+```
+https://appleid.apple.com/auth/authorize?response_mode=form_post&response_type=code&client_id=app.pawloop.signin&scope=openid%20email&state=check&redirect_uri=https%3A%2F%2Fapi.pawloop.app%2Flogin%2Foauth2%2Fcode%2Fapple
+```
+
+- 애플 로그인 화면이 열리면 등록된 주소입니다
+- `Invalid web redirect url.` 이 뜨면 등록되지 않은 주소입니다. 2026-12-15 에 주소 끝을 일부러 바꿔 넣어 이 거절을 직접 봤습니다
+
+서버는 `/.well-known/apple-developer-domain-association.txt` 를 내보내지 않습니다(`backend/Caddyfile` 에 자리만 있습니다). 그래도 애플은 위 주소를 받아 줍니다. 예전에 한 번 도메인 확인을 거쳤는지는 기록이 없어 모릅니다.
 
 ## 4. 구글 OAuth ⬜ — 도메인 뒤
 
