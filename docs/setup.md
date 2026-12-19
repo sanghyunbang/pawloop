@@ -245,9 +245,12 @@ cd heattrip/backend
 ./gradlew bootRun --args='--spring.profiles.active=dev'
 
 # 또는 빌드 후 jar 실행
-./gradlew clean build
+./gradlew clean bootJar
 java -jar -Dspring.profiles.active=dev build/libs/*.jar
 ```
+
+- `build` 가 아니라 `bootJar` 로 만듭니다. `build` 는 실행할 수 있는 jar 옆에 이름 끝이 `-plain` 인 jar 를 하나 더 만듭니다. 그 jar 에는 실행 정보가 없는데 알파벳순으로 앞에 와서, `build/libs/*.jar` 가 그것을 먼저 집고 "기본 Manifest 속성이 없습니다"(영어로는 `no main manifest attribute`) 로 멈춥니다(2026-12-19 확인).
+- `clean` 을 빼지 않습니다. 프로젝트 이름(`backend/settings.gradle`)이 바뀌면 옛 이름의 jar 가 `build/libs` 에 남아, `*.jar` 가 옛 것을 집을 수 있습니다.
 
 - 기동 확인: `http://localhost:8080/actuator/health`
 - 백엔드 Gradle Wrapper는 8.14.3(앱 안드로이드 Wrapper 8.13과 별개).
