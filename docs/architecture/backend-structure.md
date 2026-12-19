@@ -10,7 +10,7 @@
 | --- | --- |
 | 프레임워크 | Spring Boot `3.5.4` (Spring Framework 6 / Jakarta) |
 | 언어 | Java 21 (toolchain). Kotlin 은 `curation` 에만 있었고 #94 로 플러그인째 뺐다 |
-| 빌드 | Gradle (Groovy DSL, `build.gradle`), `rootProject.name = heat_trip_backend` |
+| 빌드 | Gradle (Groovy DSL, `build.gradle`), `rootProject.name = pawloop-backend` |
 | 영속 | Spring Data JPA + `spring-boot-starter-data-jdbc`, MySQL (`mysql-connector-j`) |
 | 매핑 | Lombok + MapStruct `1.5.5` (+ lombok-mapstruct-binding) |
 | 외부호출 | WebFlux `WebClient`(공공데이터 — KTO · 행정안전부 인허가 · 두루누비), `RestClient` 미사용 |

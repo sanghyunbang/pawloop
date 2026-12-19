@@ -1,6 +1,1 @@
-pluginManagement {
-    plugins {
-        id 'org.jetbrains.kotlin.jvm' version '2.2.20'
-    }
-}
-rootProject.name = 'heat_trip_backend'
+rootProject.name = 'pawloop-backend'
